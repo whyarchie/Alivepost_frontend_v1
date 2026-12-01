@@ -17,7 +17,7 @@ export default function DashboardLayout({
             }
         >
             <AppSidebar variant="inset" />
-            <SidebarInset>
+            <SidebarInset className="bg-brand-mist md:peer-data-[variant=inset]:shadow-[0_1px_3px_rgba(10,22,48,0.06)] md:peer-data-[variant=inset]:ring-1 md:peer-data-[variant=inset]:ring-border">
                 <SiteHeader />
                 {children}
             </SidebarInset>

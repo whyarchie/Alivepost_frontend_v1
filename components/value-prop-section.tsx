@@ -1,112 +1,124 @@
-'use client'
+"use client"
 
-import { motion } from 'framer-motion'
-import { HeartIcon, TrendingUpIcon, ClipboardIcon } from './icons'
+import { useState } from "react"
+import { AnimatePresence, motion } from "framer-motion"
+import { Check, ClipboardList, HeartPulse, TrendingUp } from "lucide-react"
+import { EASE, SectionHeading } from "./landing/primitives"
+import { cn } from "@/lib/utils"
 
-const fadeUpVariants = {
-  hidden: { opacity: 0, y: 40 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: i * 0.1,
-      duration: 0.8,
-      ease: "easeOut" as const,
-    },
-  }),
-}
+const audiences = [
+  {
+    key: "patients",
+    tab: "Patients",
+    icon: HeartPulse,
+    heading: "Safer recovery & peace of mind",
+    body: "Patients go home with a plan, a daily touchpoint and a care team that knows when something isn't right — and so do their families.",
+    benefits: ["Personalised care plans", "24/7 monitoring", "Family engagement"],
+    accent: "from-[#0496FD] to-[#3FB6C9]",
+  },
+  {
+    key: "hospitals",
+    tab: "Hospitals",
+    icon: TrendingUp,
+    heading: "Retention, revenue & reputation",
+    body: "Turn post-discharge risk into a new service line. Keep patients connected to your hospital, without adding staff or upfront cost.",
+    benefits: ["New revenue streams", "Reduced readmissions", "Zero upfront cost"],
+    accent: "from-[#3FB6C9] to-[#7CC242]",
+  },
+  {
+    key: "doctors",
+    tab: "Doctors",
+    icon: ClipboardList,
+    heading: "Data-driven clinical insight",
+    body: "See how every patient is recovering between visits, with alerts that surface the ones who need you now.",
+    benefits: ["Real-time patient data", "Early intervention alerts", "Better outcomes"],
+    accent: "from-[#0B2E6B] to-[#0496FD]",
+  },
+]
 
 export function ValuePropSection() {
-  const stakeholders = [
-    {
-      title: 'For Patients',
-      heading: 'Safer Recovery & Peace of Mind',
-      icon: HeartIcon,
-      benefits: [
-        'Personalized care plans',
-        '24/7 monitoring',
-        'Family engagement',
-      ],
-    },
-    {
-      title: 'For Hospitals',
-      heading: 'Retention, Revenue & Reputation',
-      icon: TrendingUpIcon,
-      benefits: [
-        'New revenue streams',
-        'Reduced readmissions',
-        'Zero upfront cost',
-      ],
-    },
-    {
-      title: 'For Doctors',
-      heading: 'Data-Driven Clinical Insight',
-      icon: ClipboardIcon,
-      benefits: [
-        'Real-time patient data',
-        'Early intervention alerts',
-        'Better outcomes',
-      ],
-    },
-  ]
+  const [active, setActive] = useState(audiences[0].key)
+  const current = audiences.find((a) => a.key === active)!
+  const Icon = current.icon
 
   return (
-    <section id="value" className="py-24 bg-gradient-to-b from-white to-green-50/30 px-4">
-      <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <h2 className="text-4xl md:text-5xl font-black text-slate-900 mb-4">
-            Unlocking Value Across the Care Ecosystem
-          </h2>
-          <p className="text-xl text-slate-600 max-w-2xl mx-auto">
-            Aligning incentives for all stakeholders, turning post-discharge risks into revenue and recovery opportunities.
-          </p>
-        </motion.div>
+    <section id="value" className="relative bg-[#F7F9FC] px-6 py-28 md:py-36">
+      <div className="mx-auto max-w-6xl">
+        <SectionHeading
+          eyebrow="Who it's for"
+          title="Value across the whole care ecosystem."
+          description="Aligning incentives for every stakeholder, turning post-discharge risk into recovery and revenue."
+        />
 
-        <div className="grid md:grid-cols-3 gap-8">
-          {stakeholders.map((stakeholder, i) => {
-            const IconComponent = stakeholder.icon
-            return (
-              <motion.div
-                key={i}
-                variants={fadeUpVariants}
-                initial="hidden"
-                whileInView="visible"
-                viewport={{ once: true }}
-                custom={i}
-                whileHover={{ y: -8 }}
-                className="group relative bg-white rounded-2xl p-8 border border-slate-200 transition-all duration-300"
+        <div className="mt-14 flex justify-center">
+          <div role="tablist" className="inline-flex rounded-full border border-slate-200 bg-white p-1 shadow-sm">
+            {audiences.map((a) => (
+              <button
+                key={a.key}
+                role="tab"
+                aria-selected={active === a.key}
+                onClick={() => setActive(a.key)}
+                className={cn(
+                  "relative rounded-full px-5 py-2 text-sm font-medium transition-colors md:px-7",
+                  active === a.key ? "text-white" : "text-slate-600 hover:text-[#0A1630]"
+                )}
               >
-                {/* Subtle Hover Glow Effect */}
-                <div className="absolute inset-0 bg-gradient-to-br from-green-500/0 via-green-500/0 to-green-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
+                {active === a.key && (
+                  <motion.span
+                    layoutId="audience-pill"
+                    className="absolute inset-0 rounded-full bg-[#0A1630]"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
+                <span className="relative z-10">For {a.tab}</span>
+              </button>
+            ))}
+          </div>
+        </div>
 
-                <div className="relative z-10">
-                  <div className="mb-6 inline-flex p-3 rounded-lg bg-green-50 text-green-600 group-hover:scale-110 group-hover:bg-green-100 transition-all duration-300">
-                    <IconComponent />
-                  </div>
-                  <div className="text-xs font-bold text-green-600 uppercase tracking-widest mb-3">
-                    {stakeholder.title}
-                  </div>
-                  <h3 className="text-2xl font-bold text-slate-900 mb-6">{stakeholder.heading}</h3>
-                  <ul className="space-y-4">
-                    {stakeholder.benefits.map((benefit, j) => (
-                      <li key={j} className="flex items-start gap-3">
-                        <div className="w-1.5 h-1.5 bg-green-500 rounded-full mt-2.5 flex-shrink-0 relative">
-                          <div className="absolute inset-0 bg-green-500 rounded-full animate-ping opacity-20" />
-                        </div>
-                        <span className="text-slate-600 font-medium">{benefit}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </motion.div>
-            )
-          })}
+        <div className="mt-10 overflow-hidden rounded-3xl border border-slate-200/80 bg-white">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={current.key}
+              role="tabpanel"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.4, ease: EASE }}
+              className="grid items-stretch md:grid-cols-2"
+            >
+              <div className="p-8 md:p-12">
+                <span
+                  className={cn(
+                    "inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br text-white",
+                    current.accent
+                  )}
+                >
+                  <Icon className="h-6 w-6" />
+                </span>
+                <h3 className="font-display mt-6 text-3xl font-semibold tracking-[-0.03em] text-[#0A1630] md:text-4xl">
+                  {current.heading}
+                </h3>
+                <p className="mt-4 text-lg leading-relaxed text-slate-600">{current.body}</p>
+              </div>
+              <div className="relative flex flex-col justify-center gap-3 overflow-hidden bg-gradient-to-br from-[#F2F7FF] to-[#F4FAEE] p-8 md:p-12">
+                {current.benefits.map((b, i) => (
+                  <motion.div
+                    key={b}
+                    initial={{ opacity: 0, x: 16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.15 + i * 0.1, duration: 0.5, ease: EASE }}
+                    className="flex items-center gap-4 rounded-2xl bg-white px-5 py-4 shadow-sm ring-1 ring-slate-200/80"
+                  >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#7CC242]/15 text-[#4E8F1C]">
+                      <Check className="h-4 w-4" strokeWidth={3} />
+                    </span>
+                    <span className="text-base font-medium text-[#0A1630]">{b}</span>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </section>

@@ -13,46 +13,47 @@ import {
     ChartLegend, ChartLegendContent, type ChartConfig,
 } from "@/components/ui/chart"
 import type { PatientSummary, PatientStatus, PatientTrend } from "@/lib/api"
+import { CHART_AXIS_TICK, CHART_GRID_STROKE, CHART_SERIES } from "@/components/dashboard/kit"
 
 // ── Status / trend visual config ─────────────────────────────────
 const STATUS_CONFIG: Record<PatientStatus, {
     label: string; banner: string; chip: string; icon: React.ElementType
 }> = {
-    CRITICAL: { label: "Critical", banner: "border-red-500/30 bg-red-500/10", chip: "bg-red-500/15 text-red-700 border-red-500/30", icon: ShieldAlert },
-    WATCH: { label: "Watch", banner: "border-amber-500/30 bg-amber-500/10", chip: "bg-amber-500/15 text-amber-700 border-amber-500/30", icon: AlertCircle },
-    STABLE: { label: "Stable", banner: "border-emerald-500/30 bg-emerald-500/10", chip: "bg-emerald-500/15 text-emerald-700 border-emerald-500/30", icon: Shield },
-    RECOVERED: { label: "Recovered", banner: "border-blue-500/30 bg-blue-500/10", chip: "bg-blue-500/15 text-blue-700 border-blue-500/30", icon: CheckCircle2 },
-    UNKNOWN: { label: "Unknown", banner: "border-muted-foreground/20 bg-muted/40", chip: "bg-muted text-muted-foreground border-muted-foreground/20", icon: HelpCircle },
+    CRITICAL: { label: "Critical", banner: "border-red-200 bg-red-50/70", chip: "bg-white text-red-700 ring-red-200", icon: ShieldAlert },
+    WATCH: { label: "Watch", banner: "border-amber-200 bg-amber-50/70", chip: "bg-white text-amber-700 ring-amber-200", icon: AlertCircle },
+    STABLE: { label: "Stable", banner: "border-emerald-200 bg-emerald-50/70", chip: "bg-white text-emerald-700 ring-emerald-200", icon: Shield },
+    RECOVERED: { label: "Recovered", banner: "border-blue-200 bg-blue-50/70", chip: "bg-white text-blue-700 ring-blue-200", icon: CheckCircle2 },
+    UNKNOWN: { label: "Unknown", banner: "border-border bg-brand-mist", chip: "bg-white text-slate-600 ring-slate-200", icon: HelpCircle },
 }
 
 const TREND_CONFIG: Record<PatientTrend, { label: string; className: string; icon: React.ElementType }> = {
     DECLINING: { label: "Declining", className: "text-red-600", icon: TrendingDown },
-    FLAT: { label: "Flat", className: "text-amber-600", icon: Minus },
-    IMPROVING: { label: "Improving", className: "text-emerald-600", icon: TrendingUp },
+    FLAT: { label: "Flat", className: "text-amber-700", icon: Minus },
+    IMPROVING: { label: "Improving", className: "text-brand-green-ink", icon: TrendingUp },
     INSUFFICIENT_DATA: { label: "Insufficient data", className: "text-muted-foreground", icon: HelpCircle },
 }
 
 const PRIORITY_CONFIG: Record<string, { className: string; icon: React.ElementType }> = {
-    URGENT: { className: "bg-red-500/15 text-red-700 border-red-500/30", icon: AlertTriangle },
-    IMPORTANT: { className: "bg-amber-500/15 text-amber-700 border-amber-500/30", icon: ArrowUpCircle },
-    ROUTINE: { className: "bg-muted text-muted-foreground border-muted-foreground/20", icon: CircleDot },
+    URGENT: { className: "bg-red-50 text-red-700 ring-red-200", icon: AlertTriangle },
+    IMPORTANT: { className: "bg-amber-50 text-amber-700 ring-amber-200", icon: ArrowUpCircle },
+    ROUTINE: { className: "bg-secondary text-slate-600 ring-slate-200", icon: CircleDot },
 }
 
-const PALETTE = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]
+const PALETTE = CHART_SERIES
 
 const markdownComponents = {
-    h1: ({ node, ...props }: any) => <h1 className="text-2xl font-bold mt-6 mb-3" {...props} />,
-    h2: ({ node, ...props }: any) => <h2 className="text-xl font-semibold mt-4 mb-2" {...props} />,
-    h3: ({ node, ...props }: any) => <h3 className="text-lg font-semibold mt-3 mb-1" {...props} />,
+    h1: ({ node, ...props }: any) => <h1 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground mt-6 mb-3 first:mt-0" {...props} />,
+    h2: ({ node, ...props }: any) => <h2 className="font-display text-base font-semibold text-foreground mt-5 mb-2" {...props} />,
+    h3: ({ node, ...props }: any) => <h3 className="text-sm font-semibold text-foreground mt-4 mb-1" {...props} />,
     p: ({ node, ...props }: any) => <p className="text-sm text-muted-foreground mb-2" {...props} />,
     ul: ({ node, ...props }: any) => <ul className="list-disc list-inside space-y-1 mb-3" {...props} />,
     ol: ({ node, ...props }: any) => <ol className="list-decimal list-inside space-y-1 mb-3" {...props} />,
     li: ({ node, ...props }: any) => <li className="text-sm text-muted-foreground" {...props} />,
-    table: ({ node, ...props }: any) => <table className="w-full text-sm border-collapse my-3" {...props} />,
-    th: ({ node, ...props }: any) => <th className="border border-muted-foreground/20 px-3 py-2 text-left bg-muted" {...props} />,
-    td: ({ node, ...props }: any) => <td className="border border-muted-foreground/20 px-3 py-2" {...props} />,
-    blockquote: ({ node, ...props }: any) => <blockquote className="border-l-4 border-primary pl-4 italic text-muted-foreground my-3" {...props} />,
-    code: ({ node, ...props }: any) => <code className="bg-muted px-2 py-1 rounded text-xs font-mono" {...props} />,
+    table: ({ node, ...props }: any) => <table className="w-full text-sm border-collapse my-3 overflow-hidden rounded-lg" {...props} />,
+    th: ({ node, ...props }: any) => <th className="border border-border px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground bg-brand-mist" {...props} />,
+    td: ({ node, ...props }: any) => <td className="border border-border px-3 py-2" {...props} />,
+    blockquote: ({ node, ...props }: any) => <blockquote className="border-l-4 border-brand-blue pl-4 italic text-muted-foreground my-3" {...props} />,
+    code: ({ node, ...props }: any) => <code className="bg-brand-mist px-1.5 py-0.5 rounded text-xs font-mono" {...props} />,
 }
 
 export function PatientSummaryView({ summary }: { summary: PatientSummary }) {
@@ -86,9 +87,9 @@ export function PatientSummaryView({ summary }: { summary: PatientSummary }) {
     return (
         <div className="space-y-5">
             {/* ── Status banner ───────────────────────────────── */}
-            <div className={cn("rounded-xl border p-4", status.banner)}>
+            <div className={cn("rounded-2xl border p-4 md:p-5", status.banner)}>
                 <div className="flex flex-wrap items-center gap-3">
-                    <span className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-bold", status.chip)}>
+                    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-semibold ring-1 ring-inset", status.chip)}>
                         <StatusIcon className="h-4 w-4" />
                         {status.label}
                     </span>
@@ -104,7 +105,7 @@ export function PatientSummaryView({ summary }: { summary: PatientSummary }) {
 
             {/* ── Critical info ───────────────────────────────── */}
             {summary.criticalInfo.length > 0 && (
-                <div className="rounded-lg border border-red-500/30 bg-red-500/5 p-4">
+                <div className="rounded-2xl border border-red-200 bg-red-50/50 p-4 md:p-5">
                     <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-red-700">
                         <AlertCircle className="h-4 w-4" />
                         Critical Information
@@ -121,9 +122,9 @@ export function PatientSummaryView({ summary }: { summary: PatientSummary }) {
             )}
 
             {/* ── Recovery chart ──────────────────────────────── */}
-            <div className="rounded-lg border bg-card p-4">
-                <div className="mb-1 flex items-center gap-2 text-sm font-semibold">
-                    <Activity className="h-4 w-4 text-muted-foreground" />
+            <div className="rounded-2xl border border-border bg-card p-4 md:p-5">
+                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <Activity className="h-4 w-4 text-brand-blue" />
                     Recovery Trajectory
                 </div>
                 {canChart ? (
@@ -132,18 +133,19 @@ export function PatientSummaryView({ summary }: { summary: PatientSummary }) {
                             <defs>
                                 {series.map((s) => (
                                     <linearGradient key={s.key} id={`fill-${s.key}`} x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor={`var(--color-${s.key})`} stopOpacity={0.7} />
-                                        <stop offset="95%" stopColor={`var(--color-${s.key})`} stopOpacity={0.08} />
+                                        <stop offset="5%" stopColor={`var(--color-${s.key})`} stopOpacity={0.28} />
+                                        <stop offset="95%" stopColor={`var(--color-${s.key})`} stopOpacity={0.02} />
                                     </linearGradient>
                                 ))}
                             </defs>
-                            <CartesianGrid vertical={false} />
+                            <CartesianGrid vertical={false} stroke={CHART_GRID_STROKE} />
                             <XAxis
                                 dataKey="date"
                                 tickLine={false}
                                 axisLine={false}
                                 tickMargin={8}
                                 minTickGap={24}
+                                tick={CHART_AXIS_TICK}
                                 tickFormatter={(value) =>
                                     new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric" })
                                 }
@@ -153,7 +155,8 @@ export function PatientSummaryView({ summary }: { summary: PatientSummary }) {
                                 tickLine={false}
                                 axisLine={false}
                                 tickMargin={8}
-                                width={32}
+                                width={36}
+                                tick={CHART_AXIS_TICK}
                                 tickFormatter={(v) => `${v}%`}
                             />
                             <ChartTooltip
@@ -192,15 +195,15 @@ export function PatientSummaryView({ summary }: { summary: PatientSummary }) {
 
             {/* ── Recommended actions ─────────────────────────── */}
             {summary.recommendedActions.length > 0 && (
-                <div className="rounded-lg border bg-card p-4">
-                    <div className="mb-2 text-sm font-semibold">Recommended Actions</div>
+                <div className="rounded-2xl border border-border bg-card p-4 md:p-5">
+                    <div className="mb-3 text-sm font-semibold text-foreground">Recommended Actions</div>
                     <ul className="space-y-2">
                         {summary.recommendedActions.map((a, i) => {
                             const p = PRIORITY_CONFIG[a.priority] ?? PRIORITY_CONFIG.ROUTINE
                             const PIcon = p.icon
                             return (
                                 <li key={i} className="flex items-start gap-2.5">
-                                    <span className={cn("mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold", p.className)}>
+                                    <span className={cn("mt-0.5 inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset", p.className)}>
                                         <PIcon className="h-3 w-3" />
                                         {a.priority}
                                     </span>
@@ -213,7 +216,7 @@ export function PatientSummaryView({ summary }: { summary: PatientSummary }) {
             )}
 
             {/* ── Full markdown report ────────────────────────── */}
-            <div className="prose prose-sm dark:prose-invert max-w-none rounded-lg border bg-muted/30 p-6">
+            <div className="prose prose-sm dark:prose-invert max-w-none rounded-2xl border border-border bg-brand-mist/60 p-5 md:p-6">
                 <ReactMarkdown components={markdownComponents}>
                     {summary.summaryMarkdown}
                 </ReactMarkdown>

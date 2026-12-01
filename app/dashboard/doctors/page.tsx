@@ -5,24 +5,21 @@ import { useMutation, useQuery } from "@tanstack/react-query"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
-import { Plus, Search, Stethoscope, Loader2, User } from "lucide-react"
+import { AtSign, SearchX, Stethoscope } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
 import {
-    Dialog, DialogContent, DialogDescription, DialogFooter,
-    DialogHeader, DialogTitle, DialogTrigger,
-} from "@/components/ui/dialog"
-import {
-    Form, FormControl, FormField, FormItem, FormLabel, FormMessage,
+    Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage,
 } from "@/components/ui/form"
 import {
     Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table"
 import { toast } from "sonner"
 import { createDoctor, searchDoctors, getAllDoctors } from "@/lib/api"
-import { DataPagination } from "@/components/data-pagination"
+import { InitialsAvatar, PageContainer, PageHeader } from "@/components/dashboard/kit"
+import {
+    AddDialog, AddDialogBody, AddDialogFooter, CatalogResults, CatalogToolbar, CountBadge, Req,
+} from "@/components/dashboard/catalog/catalog-page"
 
 const PAGE_SIZE = 5
 
@@ -81,115 +78,106 @@ export default function DoctorsPage() {
     // Reset to the first page whenever the result set changes.
     useEffect(() => { setPage(1) }, [searchValue, doctors.length])
 
+    const totalDoctors = allQuery.data?.data?.length
+
     return (
-        <div className="flex flex-col gap-6 p-6 md:p-10 mx-auto max-w-4xl w-full">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Doctors</h1>
-                    <p className="text-muted-foreground">Manage doctors in your hospital</p>
-                </div>
-                <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                    <DialogTrigger asChild>
-                        <Button className="gap-1.5">
-                            <Plus className="h-4 w-4" /> Add Doctor
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent className="sm:max-w-md">
-                        <DialogHeader>
-                            <DialogTitle>Add New Doctor</DialogTitle>
-                            <DialogDescription>Enter the doctor&apos;s details. They will be linked to your hospital.</DialogDescription>
-                        </DialogHeader>
+        <PageContainer>
+            <PageHeader
+                eyebrow="Clinical setup"
+                title={<>Doctors<CountBadge count={totalDoctors} loading={allQuery.isLoading} /></>}
+                description="Manage the doctors linked to your hospital."
+                actions={
+                    <AddDialog
+                        open={dialogOpen}
+                        onOpenChange={setDialogOpen}
+                        triggerLabel="Add doctor"
+                        icon={Stethoscope}
+                        title="Add a new doctor"
+                        description="Enter the doctor's details. They will be linked to your hospital."
+                    >
                         <Form {...form}>
-                            <form onSubmit={form.handleSubmit((v) => createMutation.mutate(v))} className="space-y-4">
-                                <FormField control={form.control} name="name" render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Full Name <span className="text-destructive">*</span></FormLabel>
-                                        <FormControl>
-                                            <Input placeholder="Dr. Gregory House" required {...field} disabled={createMutation.isPending} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )} />
-                                <FormField control={form.control} name="username" render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Username</FormLabel>
-                                        <FormControl>
-                                            <Input placeholder="drhouse_01" {...field} disabled={createMutation.isPending} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )} />
-                                <DialogFooter>
-                                    <Button type="submit" className="w-full" disabled={createMutation.isPending}>
-                                        {createMutation.isPending ? (
-                                            <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Adding...</>
-                                        ) : "Add Doctor"}
-                                    </Button>
-                                </DialogFooter>
+                            <form onSubmit={form.handleSubmit((v) => createMutation.mutate(v))}>
+                                <AddDialogBody>
+                                    <FormField control={form.control} name="name" render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Full name <Req /></FormLabel>
+                                            <FormControl>
+                                                <Input placeholder="Dr. Gregory House" required {...field} disabled={createMutation.isPending} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="username" render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Username</FormLabel>
+                                            <div className="relative">
+                                                <AtSign className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                                                <FormControl>
+                                                    <Input placeholder="drhouse_01" className="pl-8" {...field} disabled={createMutation.isPending} />
+                                                </FormControl>
+                                            </div>
+                                            <FormDescription className="text-xs">At least 3 characters.</FormDescription>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )} />
+                                </AddDialogBody>
+                                <AddDialogFooter pending={createMutation.isPending} submitLabel="Add doctor" />
                             </form>
                         </Form>
-                    </DialogContent>
-                </Dialog>
-            </div>
+                    </AddDialog>
+                }
+            />
 
-            {/* Search */}
-            <div className="relative">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                    placeholder="Search doctors by name..."
-                    className="pl-9"
-                    value={searchValue}
-                    onChange={(e) => setSearchValue(e.target.value)}
-                />
-            </div>
+            <CatalogToolbar
+                value={searchValue}
+                onChange={setSearchValue}
+                placeholder="Search doctors by name..."
+                resultLabel={isSearching && !activeQuery.isLoading
+                    ? `${doctors.length} ${doctors.length === 1 ? "result" : "results"} for “${searchValue}”`
+                    : undefined}
+            />
 
-            {/* Results */}
-            {activeQuery.isLoading ? (
-                <div className="flex items-center justify-center py-16">
-                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                </div>
-            ) : doctors.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed py-16">
-                    <User className="h-10 w-10 text-muted-foreground/50 mb-3" />
-                    <p className="text-sm text-muted-foreground">
-                        {isSearching ? "No doctors found" : "No doctors yet. Add your first doctor."}
-                    </p>
-                </div>
-            ) : (
-                <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Name</TableHead>
-                                <TableHead>Username</TableHead>
-                                <TableHead>ID</TableHead>
+            <CatalogResults
+                loading={activeQuery.isLoading}
+                isEmpty={doctors.length === 0}
+                empty={isSearching
+                    ? { icon: SearchX, title: "No doctors found", description: `Nothing matches “${searchValue}”. Try a different name.` }
+                    : { icon: Stethoscope, title: "No doctors yet", description: "Add your first doctor to start assigning patients." }}
+                page={currentPage}
+                totalPages={totalPages}
+                pageSize={PAGE_SIZE}
+                total={doctors.length}
+                noun={doctors.length === 1 ? "doctor" : "doctors"}
+                onPageChange={setPage}
+            >
+                <Table>
+                    <TableHeader>
+                        <TableRow className="hover:bg-transparent">
+                            <TableHead>Doctor</TableHead>
+                            <TableHead>Username</TableHead>
+                            <TableHead className="text-right">ID</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {pagedDoctors.map((doc: any) => (
+                            <TableRow key={doc.id}>
+                                <TableCell>
+                                    <div className="flex items-center gap-3">
+                                        <InitialsAvatar name={doc.name} />
+                                        <span className="font-medium text-foreground">{doc.name}</span>
+                                    </div>
+                                </TableCell>
+                                <TableCell>
+                                    <span className="inline-flex items-center rounded-md bg-brand-mist px-2 py-0.5 font-mono text-xs text-slate-600 ring-1 ring-inset ring-border">
+                                        @{doc.username}
+                                    </span>
+                                </TableCell>
+                                <TableCell className="text-right font-mono text-xs tabular-nums text-muted-foreground">#{doc.id}</TableCell>
                             </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {pagedDoctors.map((doc: any) => (
-                                <TableRow key={doc.id}>
-                                    <TableCell className="font-medium">
-                                        <div className="flex items-center gap-2">
-                                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-500/10">
-                                                <Stethoscope className="h-4 w-4 text-violet-600" />
-                                            </div>
-                                            {doc.name}
-                                        </div>
-                                    </TableCell>
-                                    <TableCell>
-                                        <Badge variant="secondary">{doc.username}</Badge>
-                                    </TableCell>
-                                    <TableCell className="text-muted-foreground">#{doc.id}</TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                </div>
-            )}
-
-            {!activeQuery.isLoading && doctors.length > 0 && (
-                <DataPagination page={currentPage} totalPages={totalPages} onPageChange={setPage} />
-            )}
-        </div>
+                        ))}
+                    </TableBody>
+                </Table>
+            </CatalogResults>
+        </PageContainer>
     )
 }

@@ -3,17 +3,9 @@
 import { useState } from "react"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
-import { Loader2, Wallet, CreditCard, ShieldCheck } from "lucide-react"
+import { Loader2, Plus, CreditCard, ShieldCheck } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -22,6 +14,7 @@ import {
   type VerifyHospitalPaymentResponse,
 } from "@/lib/api"
 import { loadRazorpayScript } from "@/lib/razorpay"
+import { cn } from "@/lib/utils"
 
 const PRESET_AMOUNTS = [500, 1000, 2500, 5000]
 
@@ -82,7 +75,7 @@ export function AddBalanceCard() {
           readonly: { name: true, email: hasEmail, contact: hasContact },
           hidden: { email: hasEmail, contact: hasContact },
           notes: { receipt: order.receipt },
-          theme: { color: "#AFFF00" },
+          theme: { color: "#0A1630" },
           modal: {
             ondismiss: () => reject(new Error(CANCELLED)),
           },
@@ -160,31 +153,35 @@ export function AddBalanceCard() {
     `₹${(paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2 })}`
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader>
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 mb-2">
-          <Wallet className="h-5 w-5 text-primary" />
+    <section className="w-full overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(10,22,48,0.04)]">
+      <header className="flex items-start gap-3 px-6 pt-6">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-blue/10 text-brand-blue ring-1 ring-brand-blue/15">
+          <Plus className="h-[18px] w-[18px]" />
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-[15px] font-semibold leading-tight text-foreground">Add balance</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
+            Top up your hospital wallet securely via Razorpay.
+          </p>
         </div>
-        <CardTitle>Add Balance</CardTitle>
-        <CardDescription>
-          Top up your hospital wallet securely via Razorpay.
-        </CardDescription>
-      </CardHeader>
+      </header>
 
       <form onSubmit={handleSubmit}>
-        <CardContent className="space-y-4">
+        <div className="space-y-5 px-6 pb-6 pt-5">
           <div className="space-y-2">
-            <Label htmlFor="amount">Amount (INR)</Label>
+            <Label htmlFor="amount" className="text-[13px]">Amount (INR)</Label>
             <div className="relative">
-              <span className="absolute left-3 top-2.5 text-sm text-muted-foreground">₹</span>
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-display text-xl font-medium text-muted-foreground">
+                ₹
+              </span>
               <Input
                 id="amount"
                 type="number"
                 min="1"
                 step="1"
                 inputMode="numeric"
-                placeholder="1000"
-                className="pl-7"
+                placeholder="0"
+                className="font-display h-14 placeholder:text-muted-foreground/40 rounded-xl pl-10 text-2xl font-semibold tracking-[-0.02em] tabular-nums md:text-2xl [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
                 disabled={isPending}
@@ -193,45 +190,53 @@ export function AddBalanceCard() {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {PRESET_AMOUNTS.map((preset) => (
-              <Button
-                key={preset}
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={isPending}
-                onClick={() => setAmount(String(preset))}
-              >
-                ₹{preset.toLocaleString("en-IN")}
-              </Button>
-            ))}
+          <div className="grid grid-cols-4 gap-2">
+            {PRESET_AMOUNTS.map((preset) => {
+              const selected = amount === String(preset)
+              return (
+                <button
+                  key={preset}
+                  type="button"
+                  disabled={isPending}
+                  aria-pressed={selected}
+                  onClick={() => setAmount(String(preset))}
+                  className={cn(
+                    "h-9 rounded-lg border text-[13px] font-medium tabular-nums transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-blue/40 disabled:pointer-events-none disabled:opacity-50",
+                    selected
+                      ? "border-brand-navy bg-brand-navy text-white"
+                      : "border-border bg-white text-foreground hover:border-slate-300 hover:bg-brand-mist"
+                  )}
+                >
+                  ₹{preset.toLocaleString("en-IN")}
+                </button>
+              )
+            })}
           </div>
 
-          {hasValidAmount && (
-            <div className="space-y-1 rounded-lg border bg-muted/40 p-3 text-sm">
-              <div className="flex justify-between text-muted-foreground">
-                <span>Amount</span>
-                <span>{formatPaise(baseAmountPaise)}</span>
-              </div>
-              <div className="flex justify-between text-muted-foreground">
-                <span>GST (18%)</span>
-                <span>{formatPaise(gstAmountPaise)}</span>
-              </div>
-              <div className="flex justify-between font-medium border-t pt-1 mt-1">
-                <span>Total payable</span>
-                <span>{formatPaise(totalAmountPaise)}</span>
-              </div>
-              <p className="text-xs text-muted-foreground pt-1">
+          <div className="rounded-xl border border-border bg-brand-mist/60 p-4 text-[13px]">
+            <div className="flex justify-between text-muted-foreground">
+              <span>Wallet credit</span>
+              <span className="tabular-nums">{hasValidAmount ? formatPaise(baseAmountPaise) : "—"}</span>
+            </div>
+            <div className="mt-1.5 flex justify-between text-muted-foreground">
+              <span>GST (18%)</span>
+              <span className="tabular-nums">{hasValidAmount ? formatPaise(gstAmountPaise) : "—"}</span>
+            </div>
+            <div className="mt-3 flex items-baseline justify-between border-t border-border pt-3">
+              <span className="font-medium text-foreground">Total payable</span>
+              <span className="font-display text-lg font-semibold tabular-nums text-foreground">
+                {hasValidAmount ? formatPaise(totalAmountPaise) : "—"}
+              </span>
+            </div>
+            {hasValidAmount && (
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
                 Your wallet will be credited {formatPaise(baseAmountPaise)} — GST is a tax, not
                 spendable balance.
               </p>
-            </div>
-          )}
-        </CardContent>
+            )}
+          </div>
 
-        <CardFooter className="flex flex-col gap-3 items-stretch">
-          <Button type="submit" className="w-full" disabled={isPending}>
+          <Button type="submit" className="h-11 w-full rounded-xl text-[15px]" disabled={isPending}>
             {isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -245,11 +250,11 @@ export function AddBalanceCard() {
             )}
           </Button>
           <p className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-            <ShieldCheck className="h-3.5 w-3.5" />
+            <ShieldCheck className="h-3.5 w-3.5 text-brand-green-ink" />
             Payments are processed securely by Razorpay.
           </p>
-        </CardFooter>
+        </div>
       </form>
-    </Card>
+    </section>
   )
 }

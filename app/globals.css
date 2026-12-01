@@ -4,39 +4,40 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(0.98 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.62 0.19 142);
-  --primary-foreground: oklch(100% 0.00011 271.152);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.145 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.4 0 0);
-  --accent: oklch(0.92 0.2 128);
-  --accent-foreground: oklch(0.145 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.577 0.245 27.325);
-  --border: oklch(0.9 0 0);
-  --input: oklch(0.9 0 0);
-  --ring: oklch(0.92 0.2 128);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.5rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  /* Alivepost brand — navy / blue / green from the logo */
+  --background: #ffffff;
+  --foreground: #0a1630;
+  --card: #ffffff;
+  --card-foreground: #0a1630;
+  --popover: #ffffff;
+  --popover-foreground: #0a1630;
+  --primary: #0a1630;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f4f9;
+  --secondary-foreground: #0a1630;
+  --muted: #f3f5f9;
+  --muted-foreground: #5b6577;
+  --accent: #eef4ff;
+  --accent-foreground: #0a1630;
+  --destructive: #e5484d;
+  --destructive-foreground: #e5484d;
+  --border: #e4e8ef;
+  --input: #dce1ea;
+  --ring: #0496fd;
+  --chart-1: #0496fd;
+  --chart-2: #7cc242;
+  --chart-3: #0b2e6b;
+  --chart-4: #f5a524;
+  --chart-5: #e5484d;
+  --radius: 0.75rem;
+  --sidebar: #f4f6fa;
+  --sidebar-foreground: #0a1630;
+  --sidebar-primary: #0a1630;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8edf5;
+  --sidebar-accent-foreground: #0a1630;
+  --sidebar-border: #e4e8ef;
+  --sidebar-ring: #0496fd;
 
   /* Custom GiGi colors */
   --lime: oklch(0.92 0.2 128);
@@ -83,6 +84,7 @@
 @theme inline {
   --font-sans: "Inter", "Inter Fallback", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "Geist Mono", monospace;
+  --font-display: var(--font-geist), "Inter", system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -119,6 +121,16 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Brand palette — use bg-brand-blue, text-brand-green, etc. */
+  --color-brand-navy: #0a1630;
+  --color-brand-ink: #07122a;
+  --color-brand-deep: #0b2e6b;
+  --color-brand-blue: #0496fd;
+  --color-brand-teal: #3fb6c9;
+  --color-brand-green: #7cc242;
+  --color-brand-green-ink: #4e8f1c;
+  --color-brand-mist: #f7f9fc;
 
   /* Custom GiGi theme colors */
   --color-lime: var(--lime);
@@ -210,6 +222,47 @@
 
 .animate-marquee {
   animation: marquee 20s linear infinite;
+}
+
+/* Landing page */
+.animate-marquee-slow {
+  animation: marquee 40s linear infinite;
+}
+
+@keyframes aurora-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(4%, -6%, 0) scale(1.08); }
+  66% { transform: translate3d(-5%, 4%, 0) scale(0.96); }
+}
+
+.animate-aurora {
+  animation: aurora-drift 18s ease-in-out infinite;
+}
+
+.bg-dot-grid {
+  background-image: radial-gradient(rgba(11, 46, 107, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bg-line-grid-dark {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.text-brand-gradient {
+  background: linear-gradient(100deg, #0496fd 10%, #3fb6c9 45%, #7cc242 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-slow,
+  .animate-aurora {
+    animation: none;
+  }
 }
 
 .noise-overlay::before {

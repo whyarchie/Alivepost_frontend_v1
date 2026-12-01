@@ -71,7 +71,7 @@ export function LoginForm({
   return (
     <div
       className={cn(
-        "relative flex min-h-screen w-full flex-col bg-[#F5F4F2] text-[#161513]",
+        "relative flex min-h-screen w-full flex-col bg-[#F7F9FC] text-[#0A1630]",
         className
       )}
       {...props}
@@ -82,7 +82,7 @@ export function LoginForm({
         className="pointer-events-none absolute inset-x-0 top-[72px] h-[300px] overflow-hidden"
         style={{
           background:
-            "linear-gradient(135deg, #312D2A 0%, #3A3632 55%, #2B4A3A 100%)",
+            "linear-gradient(135deg, #07122A 0%, #0B2E6B 60%, #12506B 100%)",
         }}
       >
         <svg
@@ -101,7 +101,7 @@ export function LoginForm({
       </div>
 
       {/* Header */}
-      <header className="relative z-10 flex h-[72px] items-center border-b border-[#E4E1DD] bg-white px-6 md:px-10">
+      <header className="relative z-10 flex h-[72px] items-center border-b border-[#E4E8EF] bg-white px-6 md:px-10">
         <Image
           src="/logo.png"
           alt="Alivepost"
@@ -118,7 +118,7 @@ export function LoginForm({
       {/* Main */}
       <main className="relative z-10 flex flex-1 items-start justify-center px-4 pb-12 pt-10 md:pt-16">
         <div className="w-full max-w-[420px] rounded-md bg-white shadow-[0_4px_24px_rgba(22,21,19,0.12)]">
-          <div className="h-1 w-full rounded-t-md bg-primary" />
+          <div className="h-1 w-full rounded-t-md bg-gradient-to-r from-[#0496FD] to-[#7CC242]" />
           <form onSubmit={handleSubmit} className="space-y-6 px-8 pb-8 pt-7" noValidate>
             <div className="space-y-1">
               <h1 className="text-[26px] font-semibold leading-tight tracking-tight">
@@ -139,7 +139,7 @@ export function LoginForm({
                   type="text"
                   autoComplete="username"
                   autoFocus
-                  className="h-11 rounded-[4px] border-[#9E9892] bg-white px-3 text-[15px] shadow-none focus-visible:border-[#161513] focus-visible:ring-1 focus-visible:ring-[#161513]"
+                  className="h-11 rounded-[4px] border-[#9E9892] bg-white px-3 text-[15px] shadow-none focus-visible:border-[#0496FD] focus-visible:ring-1 focus-visible:ring-[#0496FD]"
                   value={userId}
                   onChange={(e) => setUserId(e.target.value)}
                   required
@@ -156,7 +156,7 @@ export function LoginForm({
                     id="password"
                     type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
-                    className="h-11 rounded-[4px] border-[#9E9892] bg-white pl-3 pr-11 text-[15px] shadow-none focus-visible:border-[#161513] focus-visible:ring-1 focus-visible:ring-[#161513]"
+                    className="h-11 rounded-[4px] border-[#9E9892] bg-white pl-3 pr-11 text-[15px] shadow-none focus-visible:border-[#0496FD] focus-visible:ring-1 focus-visible:ring-[#0496FD]"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
@@ -165,7 +165,7 @@ export function LoginForm({
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-[#6F6A66] hover:text-[#161513]"
+                    className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-[#6F6A66] hover:text-[#0A1630]"
                     aria-label={showPassword ? "Hide password" : "Show password"}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -176,7 +176,7 @@ export function LoginForm({
 
             <Button
               type="submit"
-              className="h-11 w-full rounded-[4px] bg-[#312D2A] text-[15px] font-semibold text-white hover:bg-[#161513]"
+              className="h-11 w-full rounded-[4px] bg-[#0A1630] text-[15px] font-semibold text-white hover:bg-[#0B2E6B]"
               disabled={loginMutation.isPending}
             >
               {loginMutation.isPending ? (
@@ -189,7 +189,7 @@ export function LoginForm({
               )}
             </Button>
 
-            <div className="flex items-start gap-2 rounded-[4px] bg-[#F5F4F2] px-3 py-2.5 text-xs text-[#6F6A66]">
+            <div className="flex items-start gap-2 rounded-[4px] bg-[#F7F9FC] px-3 py-2.5 text-xs text-[#6F6A66]">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <span>
                 Forgot your credentials? Contact your hospital administrator or Alivepost support.
@@ -200,11 +200,11 @@ export function LoginForm({
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-[#E4E1DD] bg-[#F5F4F2] px-6 py-5 text-xs text-[#6F6A66] md:px-10">
+      <footer className="relative z-10 border-t border-[#E4E8EF] bg-[#F7F9FC] px-6 py-5 text-xs text-[#6F6A66] md:px-10">
         <div className="flex flex-col items-center justify-between gap-3 md:flex-row">
           <span>© {new Date().getFullYear()} Alivepost. All rights reserved.</span>
           <nav className="flex items-center gap-5">
-            <Link href="/privacy" className="hover:text-[#161513] hover:underline underline-offset-4">
+            <Link href="/privacy" className="hover:text-[#0A1630] hover:underline underline-offset-4">
               Privacy Policy
             </Link>
             <span className="text-[#C9C5C0]">|</span>

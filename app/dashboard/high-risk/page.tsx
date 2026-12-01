@@ -3,61 +3,34 @@
 import { useState } from "react"
 import Link from "next/link"
 import { useQuery } from "@tanstack/react-query"
-import { motion, AnimatePresence } from "framer-motion"
-import { format } from "date-fns"
-import {
-  Phone, ArrowLeft, User, Heart, Droplets, Calendar as CalendarIcon,
-  Activity, Pill, Loader2, AlertCircle, AlertTriangle, ExternalLink, ShieldAlert
-} from "lucide-react"
+import { motion } from "framer-motion"
+import { AlertCircle, ArrowLeft, ChevronRight, Droplets, HeartPulse, Phone, RotateCw } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { Skeleton } from "@/components/ui/skeleton"
+import { DataPagination } from "@/components/data-pagination"
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table"
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination"
+  EmptyState, InitialsAvatar, PageContainer, PageHeader, StatusPill, toneForStatus,
+} from "@/components/dashboard/kit"
 import { getHighRiskPatients } from "@/lib/api"
 import { cn } from "@/lib/utils"
+
+function ageFrom(dateOfBirth?: string | null) {
+  if (!dateOfBirth) return null
+  return Math.floor((new Date().getTime() - new Date(dateOfBirth).getTime()) / (365.25 * 24 * 60 * 60 * 1000))
+}
+
+function prettyEnum(value?: string | null) {
+  if (!value) return null
+  const s = value.replace(/_/g, " ").toLowerCase()
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+const GRID = "md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_minmax(0,1.6fr)_auto] md:items-center md:gap-6"
 
 export default function HighRiskPatientsPage() {
   const [page, setPage] = useState(1)
   const limit = 10
-
-  const getPageNumbers = () => {
-    const pages = []
-    const totalPages = pagination.totalPages || 1
-    
-    // Always include page 1
-    pages.push(1)
-    
-    if (page > 3) {
-      pages.push("ellipsis-start")
-    }
-    
-    // Pages around current page
-    for (let i = Math.max(2, page - 1); i <= Math.min(totalPages - 1, page + 1); i++) {
-      pages.push(i)
-    }
-    
-    if (page < totalPages - 2) {
-      pages.push("ellipsis-end")
-    }
-    
-    // Always include last page if it's more than 1
-    if (totalPages > 1) {
-      pages.push(totalPages)
-    }
-    
-    return pages
-  }
 
   const { data: highRiskData, isLoading, isError, error } = useQuery({
     queryKey: ["high-risk-patients", page],
@@ -73,196 +46,177 @@ export default function HighRiskPatientsPage() {
   }
 
   return (
-    <div className="flex flex-1 flex-col p-4 md:p-6 lg:p-8 space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" asChild className="h-8 w-8 text-muted-foreground hover:text-foreground">
-              <Link href="/dashboard">
-                <ArrowLeft className="h-4 w-4" />
-              </Link>
-            </Button>
-            <h1 className="text-3xl font-bold tracking-tight text-amber-600 dark:text-amber-500 flex items-center gap-2">
-              High Risk Patients
-            </h1>
+    <PageContainer>
+      <PageHeader
+        eyebrow={
+          <Link href="/dashboard" className="inline-flex items-center gap-1 hover:text-brand-navy">
+            <ArrowLeft className="h-3.5 w-3.5" /> Overview
+          </Link>
+        }
+        title="High-risk patients"
+        description="Patients flagged with critical medical indicators or high-risk conditions."
+        actions={
+          !isLoading && !isError ? (
+            <StatusPill tone={pagination.total > 0 ? "warning" : "success"} className="px-3 py-1 text-[13px]">
+              <span className="tabular-nums">{pagination.total}</span> flagged
+            </StatusPill>
+          ) : undefined
+        }
+      />
+
+      {isLoading ? (
+        <div className="overflow-hidden rounded-2xl border border-border bg-card">
+          <div className="hidden h-11 border-b border-border bg-brand-mist md:block" />
+          <div className="divide-y divide-border">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3 px-5 py-4">
+                <Skeleton className="h-10 w-10 rounded-full" />
+                <div className="flex-1 space-y-2">
+                  <Skeleton className="h-3.5 w-40" />
+                  <Skeleton className="h-3 w-20" />
+                </div>
+                <Skeleton className="hidden h-5 w-28 rounded-full sm:block" />
+                <Skeleton className="hidden h-8 w-24 rounded-lg sm:block" />
+              </div>
+            ))}
           </div>
-          <p className="text-muted-foreground text-sm ml-10">
-            Patients identified with critical medical indicators or high risk factor conditions.
-          </p>
         </div>
-      </div>
-
-      {/* Main Table Container */}
-      <div className="rounded-xl border bg-card shadow-sm overflow-hidden">
-        {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-24 gap-3">
-            <Loader2 className="h-10 w-10 animate-spin text-amber-600" />
-            <p className="text-sm text-muted-foreground animate-pulse">Fetching high-risk cases...</p>
-          </div>
-        ) : isError ? (
-          <div className="flex flex-col items-center justify-center py-20 gap-3 text-red-500">
-            <AlertCircle className="h-12 w-12 text-red-500" />
-            <p className="text-lg font-medium">Failed to load high-risk patients</p>
-            <p className="text-sm text-muted-foreground">{(error as Error)?.message || "An error occurred."}</p>
-            <Button variant="outline" size="sm" onClick={() => window.location.reload()} className="mt-2">
-              Retry
+      ) : isError ? (
+        <EmptyState
+          icon={AlertCircle}
+          title="Failed to load high-risk patients"
+          description={(error as Error)?.message || "An error occurred."}
+          className="border-red-200 bg-red-50/40 [&>span:first-child]:text-red-600"
+          action={
+            <Button variant="outline" size="sm" onClick={() => window.location.reload()} className="gap-1.5 rounded-lg bg-white">
+              <RotateCw className="h-3.5 w-3.5" /> Retry
             </Button>
-          </div>
-        ) : patients.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 mb-4">
-              <Heart className="h-8 w-8 text-emerald-600" />
-            </div>
-            <h3 className="font-semibold text-lg">No high risk patients found</h3>
-            <p className="text-sm text-muted-foreground mt-1 max-w-sm">
-              Great! There are currently no patients flagged as high risk in the system.
-            </p>
-          </div>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
+          }
+        />
+      ) : patients.length === 0 ? (
+        <EmptyState
+          icon={HeartPulse}
+          title="No high-risk patients"
+          description="Great news — no patients are currently flagged as high risk."
+          className="bg-white py-20 [&>span:first-child]:text-brand-green-ink"
+        />
+      ) : (
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25 }}
+          className="overflow-hidden rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(10,22,48,0.04)]"
+        >
+          {/* Column header (desktop) */}
+          <div
+            className={cn(
+              "hidden h-11 border-b border-border bg-brand-mist pl-6 pr-5 text-xs font-medium uppercase tracking-wide text-muted-foreground",
+              GRID
+            )}
           >
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Patient Details</TableHead>
-                  <TableHead>Gender & Age</TableHead>
-                  <TableHead>Mobile Number</TableHead>
-                  <TableHead>Condition(s)</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {patients.map((pat: any, index: number) => {
-                  const age = pat.dateOfBirth
-                    ? Math.floor((new Date().getTime() - new Date(pat.dateOfBirth).getTime()) / (365.25 * 24 * 60 * 60 * 1000))
-                    : "—"
+            <span>Patient</span>
+            <span>Gender &amp; age</span>
+            <span>Mobile</span>
+            <span>Conditions</span>
+            <span className="w-[116px] text-right">Action</span>
+          </div>
 
-                  return (
-                    <TableRow key={pat.id} className="hover:bg-muted/50 transition-colors">
-                      <TableCell className="font-medium">
-                        <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-500 font-semibold text-xs border border-amber-500/20">
-                            {pat.name.slice(0, 2).toUpperCase()}
-                          </div>
-                          <div>
-                            <p className="font-semibold text-sm leading-none">{pat.name}</p>
-                            <div className="flex items-center gap-1.5 mt-1.5">
-                              <Badge variant="outline" className="text-[10px] py-0 px-1 font-semibold text-red-500 bg-red-500/5 border-red-500/10 gap-0.5">
-                                <Droplets className="h-2.5 w-2.5" /> {pat.bloodGroup || "—"}
-                              </Badge>
-                            </div>
-                          </div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <p className="text-sm">{pat.gender ? pat.gender.charAt(0) + pat.gender.slice(1).toLowerCase() : "—"}</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">{age} years old</p>
-                      </TableCell>
-                      <TableCell className="font-mono text-sm">
-                        {pat.mobileNumber || "—"}
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex flex-col gap-1.5 items-start">
-                          {pat.conditions && pat.conditions.length > 0 ? (
-                            pat.conditions.map((cond: any, cIdx: number) => (
-                              <div key={cond.id || cIdx} className="flex items-center gap-2">
-                                <Badge variant="secondary" className="text-xs font-medium bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-500/20">
-                                  {cond.disease?.name || `Disease #${cond.diseaseId}`}
-                                </Badge>
-                                <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20">
-                                  <AlertCircle className="h-2.5 w-2.5" /> {cond.status || "High Risk"}
-                                </span>
-                              </div>
-                            ))
-                          ) : (
-                            <span className="text-xs text-muted-foreground">No active conditions</span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          asChild
-                          className="h-8 text-xs font-semibold hover:bg-primary hover:text-primary-foreground gap-1"
-                        >
-                          <Link href={`/dashboard/patients?mobile=${pat.mobileNumber}`}>
-                            View Profile <ExternalLink className="h-3 w-3" />
-                          </Link>
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  )
-                })}
-              </TableBody>
-            </Table>
+          <ul className="divide-y divide-border">
+            {patients.map((pat: any) => {
+              const age = ageFrom(pat.dateOfBirth)
+              const conditions: any[] = pat.conditions || []
+              const severity = conditions.some((c) => toneForStatus(c.status || "High Risk") === "danger")
+                ? "danger"
+                : "warning"
 
-            {/* Pagination */}
+              return (
+                <li key={pat.id}>
+                  <Link
+                    href={`/dashboard/patients?mobile=${pat.mobileNumber}`}
+                    className={cn(
+                      "group relative flex flex-col gap-3 py-4 pl-6 pr-5 transition-colors hover:bg-brand-mist/70 focus-visible:bg-brand-mist focus-visible:outline-none",
+                      GRID
+                    )}
+                  >
+                    {/* Triage stripe */}
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "absolute inset-y-3 left-0 w-1 rounded-r-full",
+                        severity === "danger" ? "bg-red-500" : "bg-amber-400"
+                      )}
+                    />
+
+                    {/* Patient */}
+                    <div className="flex min-w-0 items-center gap-3">
+                      <InitialsAvatar name={pat.name} className="h-10 w-10" />
+                      <div className="min-w-0">
+                        <p className="truncate font-semibold text-foreground">{pat.name}</p>
+                        <span className="mt-1 inline-flex items-center gap-1 rounded-md bg-red-50 px-1.5 py-px text-[11px] font-semibold text-red-700 ring-1 ring-inset ring-red-100">
+                          <Droplets className="h-3 w-3" /> {pat.bloodGroup || "—"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Gender & age */}
+                    <div className="flex items-baseline gap-2 text-sm md:block">
+                      <p className="text-foreground">{prettyEnum(pat.gender) || "—"}</p>
+                      <p className="text-xs text-muted-foreground md:mt-0.5">
+                        {age !== null ? `${age} years old` : "Age unknown"}
+                      </p>
+                    </div>
+
+                    {/* Mobile */}
+                    <p className="flex items-center gap-1.5 font-mono text-[13px] tabular-nums text-slate-600">
+                      <Phone className="h-3.5 w-3.5 text-muted-foreground md:hidden" />
+                      {pat.mobileNumber || "—"}
+                    </p>
+
+                    {/* Conditions */}
+                    <div className="flex flex-col items-start gap-1.5">
+                      {conditions.length > 0 ? (
+                        conditions.map((cond: any, cIdx: number) => (
+                          <div key={cond.id || cIdx} className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-medium text-foreground">
+                              {cond.disease?.name || `Disease #${cond.diseaseId}`}
+                            </span>
+                            <StatusPill tone={toneForStatus(cond.status || "High Risk")}>
+                              {prettyEnum(cond.status) || "High risk"}
+                            </StatusPill>
+                          </div>
+                        ))
+                      ) : (
+                        <span className="text-xs text-muted-foreground">No active conditions</span>
+                      )}
+                    </div>
+
+                    {/* Action */}
+                    <span className="inline-flex h-8 w-fit items-center gap-1 rounded-lg border border-border bg-white px-3 text-xs font-semibold text-brand-navy shadow-sm transition-colors group-hover:border-brand-navy group-hover:bg-brand-navy group-hover:text-white whitespace-nowrap md:w-[116px] md:justify-center">
+                      View profile <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+
+          {/* Footer */}
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-border px-5 py-3 sm:flex-row">
+            <p className="text-[13px] text-muted-foreground">
+              Page <span className="font-medium tabular-nums text-foreground">{page}</span> of{" "}
+              <span className="font-medium tabular-nums text-foreground">{pagination.totalPages || 1}</span>
+              {" · "}
+              <span className="font-medium tabular-nums text-foreground">{pagination.total}</span>{" "}
+              {pagination.total === 1 ? "case" : "cases"}
+            </p>
             {pagination.totalPages > 1 && (
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 border-t px-4 py-4 bg-muted/20">
-                <div className="text-sm text-muted-foreground order-2 sm:order-1">
-                  Showing page <span className="font-semibold">{page}</span> of <span className="font-semibold">{pagination.totalPages}</span> ({pagination.total} cases)
-                </div>
-                <div className="order-1 sm:order-2">
-                  <Pagination className="justify-end w-auto">
-                    <PaginationContent>
-                      <PaginationItem>
-                        <PaginationPrevious
-                          href="#"
-                          onClick={(e) => {
-                            e.preventDefault()
-                            if (page > 1) setPage(page - 1)
-                          }}
-                          className={page <= 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                        />
-                      </PaginationItem>
-                      {getPageNumbers().map((pageNum, idx) => {
-                        if (pageNum === "ellipsis-start" || pageNum === "ellipsis-end") {
-                          return (
-                            <PaginationItem key={`ellipsis-${idx}`}>
-                              <PaginationEllipsis />
-                            </PaginationItem>
-                          )
-                        }
-                        const isPageActive = page === pageNum
-                        return (
-                          <PaginationItem key={`page-${pageNum}`}>
-                            <PaginationLink
-                              href="#"
-                              onClick={(e) => {
-                                e.preventDefault()
-                                setPage(pageNum as number)
-                              }}
-                              isActive={isPageActive}
-                              className="cursor-pointer"
-                            >
-                              {pageNum}
-                            </PaginationLink>
-                          </PaginationItem>
-                        )
-                      })}
-                      <PaginationItem>
-                        <PaginationNext
-                          href="#"
-                          onClick={(e) => {
-                            e.preventDefault()
-                            if (page < pagination.totalPages) setPage(page + 1)
-                          }}
-                          className={page >= pagination.totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
-                        />
-                      </PaginationItem>
-                    </PaginationContent>
-                  </Pagination>
-                </div>
+              <div>
+                <DataPagination page={page} totalPages={pagination.totalPages} onPageChange={setPage} />
               </div>
             )}
-          </motion.div>
-        )}
-      </div>
-    </div>
+          </div>
+        </motion.div>
+      )}
+    </PageContainer>
   )
 }

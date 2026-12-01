@@ -5,16 +5,10 @@ import { useMutation, useQuery } from "@tanstack/react-query"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
-import { Plus, Search, Microscope, Loader2, AlertCircle } from "lucide-react"
+import { Microscope, SearchX } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
 import { Textarea } from "@/components/ui/textarea"
-import {
-    Dialog, DialogContent, DialogDescription, DialogFooter,
-    DialogHeader, DialogTitle, DialogTrigger,
-} from "@/components/ui/dialog"
 import {
     Form, FormControl, FormField, FormItem, FormLabel, FormMessage,
 } from "@/components/ui/form"
@@ -23,7 +17,13 @@ import {
 } from "@/components/ui/select"
 import { toast } from "sonner"
 import { searchDisease, createDisease, getAllDiseases } from "@/lib/api"
-import { DataPagination } from "@/components/data-pagination"
+import {
+    Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from "@/components/ui/table"
+import { IconTile, PageContainer, PageHeader, StatusPill } from "@/components/dashboard/kit"
+import {
+    AddDialog, AddDialogBody, AddDialogFooter, CatalogResults, CatalogToolbar, CountBadge, Req,
+} from "@/components/dashboard/catalog/catalog-page"
 
 const PAGE_SIZE = 5
 
@@ -83,125 +83,118 @@ export default function DiseasesPage() {
     // Reset to the first page whenever the result set changes.
     useEffect(() => { setPage(1) }, [searchValue, diseases.length])
 
+    const totalDiseases = allQuery.data?.data?.length
+
     return (
-        <div className="flex flex-col gap-6 p-6 md:p-10 mx-auto max-w-4xl w-full">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 className="text-3xl font-bold tracking-tight">Diseases</h1>
-                    <p className="text-muted-foreground">Manage the disease registry</p>
-                </div>
-                <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-                    <DialogTrigger asChild>
-                        <Button className="gap-1.5">
-                            <Plus className="h-4 w-4" /> Add Disease
-                        </Button>
-                    </DialogTrigger>
-                    <DialogContent className="sm:max-w-md">
-                        <DialogHeader>
-                            <DialogTitle>Add New Disease</DialogTitle>
-                            <DialogDescription>Add a new disease to the system registry.</DialogDescription>
-                        </DialogHeader>
+        <PageContainer>
+            <PageHeader
+                eyebrow="Clinical setup"
+                title={<>Diseases<CountBadge count={totalDiseases} loading={allQuery.isLoading} /></>}
+                description="The disease registry used when assigning conditions to patients."
+                actions={
+                    <AddDialog
+                        open={dialogOpen}
+                        onOpenChange={setDialogOpen}
+                        triggerLabel="Add disease"
+                        icon={Microscope}
+                        title="Add a new disease"
+                        description="Add a new disease to the system registry."
+                    >
                         <Form {...form}>
-                            <form onSubmit={form.handleSubmit((v) => createMutation.mutate(v))} className="space-y-4">
-                                <FormField control={form.control} name="name" render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Disease Name</FormLabel>
-                                        <FormControl><Input placeholder="Hypertension" {...field} /></FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )} />
-                                <FormField control={form.control} name="type" render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Type</FormLabel>
-                                        <Select onValueChange={field.onChange} value={field.value}>
-                                            <FormControl><SelectTrigger><SelectValue placeholder="Select type" /></SelectTrigger></FormControl>
-                                            <SelectContent>
-                                                <SelectItem value="CHRONIC">Chronic</SelectItem>
-                                                <SelectItem value="ACUTE">Acute</SelectItem>
-                                            </SelectContent>
-                                        </Select>
-                                        <FormMessage />
-                                    </FormItem>
-                                )} />
-                                <FormField control={form.control} name="description" render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Description (optional)</FormLabel>
-                                        <FormControl><Textarea placeholder="Brief description..." {...field} /></FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )} />
-                                <DialogFooter>
-                                    <Button type="submit" className="w-full" disabled={createMutation.isPending}>
-                                        {createMutation.isPending ? (
-                                            <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Adding...</>
-                                        ) : "Add Disease"}
-                                    </Button>
-                                </DialogFooter>
+                            <form onSubmit={form.handleSubmit((v) => createMutation.mutate(v))}>
+                                <AddDialogBody>
+                                    <FormField control={form.control} name="name" render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Disease name <Req /></FormLabel>
+                                            <FormControl><Input placeholder="Hypertension" {...field} /></FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="type" render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Type <Req /></FormLabel>
+                                            <Select onValueChange={field.onChange} value={field.value}>
+                                                <FormControl><SelectTrigger className="w-full"><SelectValue placeholder="Select type" /></SelectTrigger></FormControl>
+                                                <SelectContent>
+                                                    <SelectItem value="CHRONIC">Chronic</SelectItem>
+                                                    <SelectItem value="ACUTE">Acute</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )} />
+                                    <FormField control={form.control} name="description" render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Description <span className="font-normal text-muted-foreground">(optional)</span></FormLabel>
+                                            <FormControl><Textarea placeholder="Brief description..." className="min-h-24 resize-none" {...field} /></FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )} />
+                                </AddDialogBody>
+                                <AddDialogFooter pending={createMutation.isPending} submitLabel="Add disease" />
                             </form>
                         </Form>
-                    </DialogContent>
-                </Dialog>
-            </div>
+                    </AddDialog>
+                }
+            />
 
-            {/* Search */}
-            <div className="relative">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                    placeholder="Search diseases by name..."
-                    className="pl-9"
-                    value={searchValue}
-                    onChange={(e) => setSearchValue(e.target.value)}
-                />
-            </div>
+            <CatalogToolbar
+                value={searchValue}
+                onChange={setSearchValue}
+                placeholder="Search diseases by name..."
+                resultLabel={isSearching && !activeQuery.isLoading
+                    ? `${diseases.length} ${diseases.length === 1 ? "result" : "results"} for “${searchValue}”`
+                    : undefined}
+            />
 
-            {/* Results */}
-            {activeQuery.isLoading ? (
-                <div className="flex items-center justify-center py-16">
-                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-                </div>
-            ) : diseases.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed py-16">
-                    <AlertCircle className="h-10 w-10 text-muted-foreground/50 mb-3" />
-                    <p className="text-sm text-muted-foreground">
-                        {isSearching ? "No diseases found" : "No diseases yet. Add your first disease."}
-                    </p>
-                </div>
-            ) : (
-                <div className="grid gap-3">
-                    {pagedDiseases.map((disease: any) => (
-                        <div
-                            key={disease.id}
-                            className="flex items-start justify-between rounded-xl border bg-card p-4 shadow-sm hover:shadow-md transition-shadow"
-                        >
-                            <div className="flex items-start gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-rose-500/10 shrink-0">
-                                    <Microscope className="h-5 w-5 text-rose-600" />
-                                </div>
-                                <div>
-                                    <h3 className="font-semibold">{disease.name}</h3>
-                                    {disease.description && (
-                                        <p className="text-sm text-muted-foreground mt-0.5">{disease.description}</p>
-                                    )}
-                                </div>
-                            </div>
-                            <Badge
-                                variant="outline"
-                                className={
-                                    disease.type === "CHRONIC"
-                                        ? "border-amber-500/30 bg-amber-500/10 text-amber-700"
-                                        : "border-blue-500/30 bg-blue-500/10 text-blue-700"
-                                }
-                            >
-                                {disease.type}
-                            </Badge>
-                        </div>
-                    ))}
-                </div>
-            )}
-
-            {!activeQuery.isLoading && diseases.length > 0 && (
-                <DataPagination page={currentPage} totalPages={totalPages} onPageChange={setPage} />
-            )}
-        </div>
+            <CatalogResults
+                loading={activeQuery.isLoading}
+                isEmpty={diseases.length === 0}
+                empty={isSearching
+                    ? { icon: SearchX, title: "No diseases found", description: `Nothing matches “${searchValue}”. Try a different name.` }
+                    : { icon: Microscope, title: "No diseases yet", description: "Add your first disease to the registry." }}
+                page={currentPage}
+                totalPages={totalPages}
+                pageSize={PAGE_SIZE}
+                total={diseases.length}
+                noun={diseases.length === 1 ? "disease" : "diseases"}
+                onPageChange={setPage}
+            >
+                <Table>
+                    <TableHeader>
+                        <TableRow className="hover:bg-transparent">
+                            <TableHead>Disease</TableHead>
+                            <TableHead className="w-32 text-right">Type</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {pagedDiseases.map((disease: any) => (
+                            <TableRow key={disease.id}>
+                                <TableCell className="whitespace-normal">
+                                    <div className="flex items-start gap-3">
+                                        <IconTile icon={Microscope} tone="info" className="h-9 w-9 rounded-lg [&_svg]:h-4 [&_svg]:w-4" />
+                                        <div className="min-w-0 pt-0.5">
+                                            <p className="font-medium text-foreground">{disease.name}</p>
+                                            {disease.description ? (
+                                                <p className="mt-0.5 line-clamp-2 max-w-2xl text-xs leading-relaxed text-muted-foreground">{disease.description}</p>
+                                            ) : (
+                                                <p className="mt-0.5 text-xs text-muted-foreground/70">No description</p>
+                                            )}
+                                        </div>
+                                    </div>
+                                </TableCell>
+                                <TableCell className="text-right align-top">
+                                    {disease.type ? (
+                                        <StatusPill tone={disease.type === "CHRONIC" ? "warning" : "info"}>
+                                            {disease.type === "CHRONIC" ? "Chronic" : disease.type === "ACUTE" ? "Acute" : disease.type}
+                                        </StatusPill>
+                                    ) : <span className="text-muted-foreground">—</span>}
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </CatalogResults>
+        </PageContainer>
     )
 }

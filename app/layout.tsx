@@ -1,8 +1,7 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Inter, JetBrains_Mono } from "next/font/google"
+import { Inter, JetBrains_Mono, Geist } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
-import { LenisProvider } from "@/components/lenis-provider"
 import ClickSpark from "@/components/click-spark"
 import "./globals.css"
 import { Footer } from "@/components/footer"
@@ -18,6 +17,12 @@ const _inter = Inter({
   variable: "--font-sans",
 })
 
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-geist",
+  display: "swap",
+})
+
 const _jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
@@ -31,7 +36,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: "#AFFF00",
+  themeColor: "#0A1630",
 }
 
 export default function RootLayout({
@@ -40,20 +45,18 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={geist.variable}>
       <body className={`font-sans antialiased`}>
         {/* <Navigation /> */}
         <ClickSpark
-          sparkColor="#AFFF00"
+          sparkColor="#0496FD"
           sparkSize={12}
           sparkRadius={20}
           sparkCount={8}
           duration={400}
           easing="ease-out"
         >
-          <LenisProvider>
-            <QueryProvider>{children}</QueryProvider>
-          </LenisProvider>
+          <QueryProvider>{children}</QueryProvider>
         </ClickSpark>
         <Toaster richColors position="top-right" />
         <Analytics />

@@ -5,7 +5,7 @@ import { motion, AnimatePresence, Variants } from "framer-motion"
 import Link from "next/link"
 import { Menu, X } from "lucide-react"
 import Image from "next/image"
-import Logo from "../public/logo.svg"
+import Logo from "../public/logo.png"
 
 const MotionLink = motion.create(Link)
 const linkVariants: Variants = {
@@ -71,7 +71,7 @@ export function Navigation() {
       <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2">
 
-          <Image src={Logo} alt="Logo" width={200} height={200} />
+          <Image src={Logo} alt="Alivepost" priority className="h-12 w-auto" />
 
         </Link>
 

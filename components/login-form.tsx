@@ -79,7 +79,7 @@ export function LoginForm({
       {/* Decorative Redwood-style band */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-16 h-[300px] overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 top-[72px] h-[300px] overflow-hidden"
         style={{
           background:
             "linear-gradient(135deg, #312D2A 0%, #3A3632 55%, #2B4A3A 100%)",
@@ -101,15 +101,14 @@ export function LoginForm({
       </div>
 
       {/* Header */}
-      <header className="relative z-10 flex h-16 items-center border-b border-[#E4E1DD] bg-white px-6 md:px-10">
+      <header className="relative z-10 flex h-[72px] items-center border-b border-[#E4E1DD] bg-white px-6 md:px-10">
         <Image
-          src="/logo.svg"
+          src="/logo.png"
           alt="Alivepost"
-          width={987}
-          height={213}
+          width={900}
+          height={472}
           priority
-          unoptimized
-          className="h-12 w-auto"
+          className="h-14 w-auto"
         />
         <span className="ml-4 hidden border-l border-[#D6D2CD] pl-4 text-sm font-medium text-[#6F6A66] sm:inline">
           Hospital Portal

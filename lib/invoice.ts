@@ -85,7 +85,7 @@ export function buildInvoiceHtml(patient: any, hospital?: InvoiceHospital): stri
   // path (not the fingerprinted /_next/ URL, whose hash changes every rebuild).
   // Absolute so it resolves in both the print iframe and the Blob-URL fallback.
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const logoSrc = `${origin}/logo.svg`;
+  const logoSrc = `${origin}/logo.png`;
 
   const conditionBlocks = conditions
     .map((c, idx) => {
@@ -194,7 +194,8 @@ export function buildInvoiceHtml(patient: any, hospital?: InvoiceHospital): stri
     border-bottom: 3px solid #6d28d9; padding-bottom: 12px; margin-bottom: 16px;
   }
   .brandbar-left { display: flex; align-items: center; gap: 10px; }
-  .logo-img { height: 36px; width: auto; display: block; }
+  .logo-img { height: 52px; width: auto; display: block; }
+  .footer-brand .logo-img { height: 22px; }
   .logo-mark { width: 34px; height: 34px; display: block; flex-shrink: 0; }
   header {
     display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;

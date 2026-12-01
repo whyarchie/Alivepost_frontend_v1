@@ -2,18 +2,16 @@
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import Image from "next/image"
-import loginImage from "@/public/finall.png"
 import { useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { hospitalLogin } from "@/lib/api"
 import { useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
 import Link from "next/link"
-import { Loader2, Building2, Lock, ShieldCheck } from "lucide-react"
+import { Loader2, ShieldCheck, Eye, EyeOff } from "lucide-react"
 
 export function LoginForm({
   className,
@@ -21,6 +19,7 @@ export function LoginForm({
 }: React.ComponentProps<"div">) {
   const [userId, setUserId] = useState("")
   const [password, setPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
   const router = useRouter()
   const searchParams = useSearchParams()
   const redirectTo = searchParams.get("redirect") || "/dashboard"
@@ -70,93 +69,150 @@ export function LoginForm({
   }
 
   return (
-    <div className={cn("flex flex-col h-screen w-full", className)} {...props}>
-      <Card className="overflow-hidden p-0 h-full w-full rounded-none border-none shadow-none ">
-        <CardContent className="grid p-0 md:grid-cols-2 h-full w-full overflow-hidden">
-          <div className="flex items-center justify-center h-full w-full bg-white dark:bg-zinc-950">
-            <form onSubmit={handleSubmit} className="p-6 md:p-8 w-full max-w-md mx-auto space-y-6">
-              <div className="flex flex-col items-center gap-2 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 mb-2">
-                  <Building2 className="h-7 w-7 text-primary" />
-                </div>
-                <h1 className="text-2xl font-bold">Welcome back</h1>
-                <p className="text-balance text-muted-foreground">
-                  Login to your Alivepost hospital dashboard
-                </p>
-              </div>
+    <div
+      className={cn(
+        "relative flex min-h-screen w-full flex-col bg-[#F5F4F2] text-[#161513]",
+        className
+      )}
+      {...props}
+    >
+      {/* Decorative Redwood-style band */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-16 h-[300px] overflow-hidden"
+        style={{
+          background:
+            "linear-gradient(135deg, #312D2A 0%, #3A3632 55%, #2B4A3A 100%)",
+        }}
+      >
+        <svg
+          className="absolute inset-0 h-full w-full opacity-[0.12]"
+          xmlns="http://www.w3.org/2000/svg"
+          preserveAspectRatio="none"
+        >
+          <defs>
+            <pattern id="rw" width="48" height="48" patternUnits="userSpaceOnUse">
+              <path d="M0 24 Q12 12 24 24 T48 24" fill="none" stroke="#fff" strokeWidth="1.2" />
+              <path d="M0 40 Q12 28 24 40 T48 40" fill="none" stroke="#fff" strokeWidth="0.8" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#rw)" />
+        </svg>
+      </div>
 
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="userId">User ID</Label>
-                  <div className="relative">
-                    <Building2 className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="userId"
-                      type="text"
-                      placeholder="citygen_01"
-                      className="pl-9"
-                      value={userId}
-                      onChange={(e) => setUserId(e.target.value)}
-                      required
-                      disabled={loginMutation.isPending}
-                    />
-                  </div>
-                </div>
+      {/* Header */}
+      <header className="relative z-10 flex h-16 items-center border-b border-[#E4E1DD] bg-white px-6 md:px-10">
+        <Image
+          src="/logo.svg"
+          alt="Alivepost"
+          width={987}
+          height={213}
+          priority
+          unoptimized
+          className="h-12 w-auto"
+        />
+        <span className="ml-4 hidden border-l border-[#D6D2CD] pl-4 text-sm font-medium text-[#6F6A66] sm:inline">
+          Hospital Portal
+        </span>
+      </header>
 
-                <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input
-                      id="password"
-                      type="password"
-                      placeholder="••••••••"
-                      className="pl-9"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                      disabled={loginMutation.isPending}
-                    />
-                  </div>
-                </div>
+      {/* Main */}
+      <main className="relative z-10 flex flex-1 items-start justify-center px-4 pb-12 pt-10 md:pt-16">
+        <div className="w-full max-w-[420px] rounded-md bg-white shadow-[0_4px_24px_rgba(22,21,19,0.12)]">
+          <div className="h-1 w-full rounded-t-md bg-primary" />
+          <form onSubmit={handleSubmit} className="space-y-6 px-8 pb-8 pt-7" noValidate>
+            <div className="space-y-1">
+              <h1 className="text-[26px] font-semibold leading-tight tracking-tight">
+                Sign In
+              </h1>
+              <p className="text-sm text-[#6F6A66]">
+                Use your Alivepost hospital account
+              </p>
+            </div>
 
-                <Button
-                  type="submit"
-                  variant="default"
-                  className="w-full"
+            <div className="space-y-5">
+              <div className="space-y-1.5">
+                <Label htmlFor="userId" className="text-[13px] font-medium text-[#3B3734]">
+                  User ID
+                </Label>
+                <Input
+                  id="userId"
+                  type="text"
+                  autoComplete="username"
+                  autoFocus
+                  className="h-11 rounded-[4px] border-[#9E9892] bg-white px-3 text-[15px] shadow-none focus-visible:border-[#161513] focus-visible:ring-1 focus-visible:ring-[#161513]"
+                  value={userId}
+                  onChange={(e) => setUserId(e.target.value)}
+                  required
                   disabled={loginMutation.isPending}
-                >
-                  {loginMutation.isPending ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Logging in...
-                    </>
-                  ) : (
-                    "Login"
-                  )}
-                </Button>
+                />
               </div>
-              <div className="text-center text-sm">
-                <p className="text-muted-foreground">
-                  By logging in, you agree to our{" "}
-                  <Link href="/privacy" className="underline underline-offset-4 hover:text-primary transition-colors inline-flex items-center gap-1">
-                    <ShieldCheck className="h-3.5 w-3.5" />
-                    Privacy Policy
-                  </Link>
-                </p>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="password" className="text-[13px] font-medium text-[#3B3734]">
+                  Password
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    autoComplete="current-password"
+                    className="h-11 rounded-[4px] border-[#9E9892] bg-white pl-3 pr-11 text-[15px] shadow-none focus-visible:border-[#161513] focus-visible:ring-1 focus-visible:ring-[#161513]"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    disabled={loginMutation.isPending}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-[#6F6A66] hover:text-[#161513]"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
               </div>
-            </form>
-          </div>
-          <div className="relative hidden bg-muted md:block h-full w-full overflow-hidden">
-            <Image
-              src={loginImage}
-              alt="Login Image"
-              fill
-              className="object-cover object-left dark:brightness-[0.2] dark:grayscale"
-            />
-          </div>
-        </CardContent >
-      </Card >
-    </div >
+            </div>
+
+            <Button
+              type="submit"
+              className="h-11 w-full rounded-[4px] bg-[#312D2A] text-[15px] font-semibold text-white hover:bg-[#161513]"
+              disabled={loginMutation.isPending}
+            >
+              {loginMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Signing In...
+                </>
+              ) : (
+                "Sign In"
+              )}
+            </Button>
+
+            <div className="flex items-start gap-2 rounded-[4px] bg-[#F5F4F2] px-3 py-2.5 text-xs text-[#6F6A66]">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <span>
+                Forgot your credentials? Contact your hospital administrator or Alivepost support.
+              </span>
+            </div>
+          </form>
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="relative z-10 border-t border-[#E4E1DD] bg-[#F5F4F2] px-6 py-5 text-xs text-[#6F6A66] md:px-10">
+        <div className="flex flex-col items-center justify-between gap-3 md:flex-row">
+          <span>© {new Date().getFullYear()} Alivepost. All rights reserved.</span>
+          <nav className="flex items-center gap-5">
+            <Link href="/privacy" className="hover:text-[#161513] hover:underline underline-offset-4">
+              Privacy Policy
+            </Link>
+            <span className="text-[#C9C5C0]">|</span>
+            <span>By signing in, you agree to our terms of use</span>
+          </nav>
+        </div>
+      </footer>
+    </div>
   )
 }

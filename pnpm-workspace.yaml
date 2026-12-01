@@ -1,0 +1,5 @@
+allowBuilds:
+  sharp: false
+permissions:
+  dotenv:
+    skills: false

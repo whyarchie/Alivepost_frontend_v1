@@ -1,44 +1,41 @@
 'use client'
 
-import { motion } from 'framer-motion'
-import { Button } from '@/components/ui/button'
-import { BackgroundBeams } from './ui/background-beams'
 import Link from 'next/link'
+import { ArrowRight } from 'lucide-react'
+import { PulseLine, Reveal } from './landing/primitives'
 
 export function CTASection() {
   return (
-    <section className="py-24 bg-slate-950 relative antialiased px-4 overflow-hidden">
-      <BackgroundBeams />
-      <div className="max-w-4xl mx-auto text-center relative z-10">
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          className="text-4xl md:text-5xl font-black mb-6 text-white"
-        >
-          Ready to Transform Post-Discharge Care at Your Hospital?
-        </motion.h2>
+    <section className="bg-white px-4 py-24 md:px-6 md:py-32">
+      <Reveal className="relative isolate mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-[#07122A] px-6 py-20 text-center md:px-16 md:py-28">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <div className="bg-line-grid-dark absolute inset-0 [mask-image:radial-gradient(ellipse_70%_70%_at_50%_100%,black,transparent)]" />
+          <div className="absolute -bottom-40 left-1/2 h-[420px] w-[900px] -translate-x-1/2 rounded-full bg-gradient-to-r from-[#0496FD]/40 to-[#7CC242]/40 blur-[120px]" />
+          <PulseLine className="absolute inset-x-0 top-1/2 h-24 w-full -translate-y-1/2 opacity-30" strokeWidth={2} />
+        </div>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1 }}
-          className="text-xl mb-8 text-slate-300"
-        >
+        <h2 className="font-display mx-auto max-w-3xl text-balance text-4xl font-semibold leading-[1.02] tracking-[-0.04em] text-white md:text-6xl">
+          Ready to transform post-discharge care at your hospital?
+        </h2>
+        <p className="mx-auto mt-6 max-w-xl text-lg text-white/60">
           Partner with us for instant infrastructure and zero upfront investment.
-        </motion.p>
-        <Link href="/contact">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
+        </p>
+        <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link
+            href="/contact"
+            className="group inline-flex items-center gap-2 rounded-full bg-white py-3.5 pl-6 pr-5 text-[15px] font-medium text-[#0A1630] transition-colors hover:bg-[#EAF4FF]"
           >
-            <Button className="px-8 py-6 bg-green-500 text-white hover:bg-green-600 font-bold text-lg rounded-lg shadow-[0_0_40px_-10px_rgba(34,197,94,0.5)] transition-all">
-              Schedule a Consultation
-            </Button>
-          </motion.div>
-        </Link>
-      </div>
+            Schedule a consultation
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+          </Link>
+          <Link
+            href="/solutions"
+            className="inline-flex items-center rounded-full border border-white/20 px-6 py-3.5 text-[15px] font-medium text-white transition-colors hover:bg-white/10"
+          >
+            See how it works
+          </Link>
+        </div>
+      </Reveal>
     </section>
   )
 }

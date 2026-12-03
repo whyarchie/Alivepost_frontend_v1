@@ -1,21 +1,21 @@
 "use client"
 
 import { useState, useEffect, Suspense } from "react"
+import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { motion, AnimatePresence } from "framer-motion"
 import { format } from "date-fns"
 import {
-    Phone, Search, ArrowLeft, Plus, Trash2, Loader2, Save, Send, AlertCircle
+    Phone, Search, ArrowLeft, Plus, Trash2, Loader2, Send, AlertCircle, X,
+    Stethoscope, CalendarClock, ListChecks, CalendarRange, Info, UserSearch,
+    MessageSquareText, Repeat, ClipboardList,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Checkbox } from "@/components/ui/checkbox"
 import { toast } from "sonner"
 import { searchPatientByMobile, createPatientProgress } from "@/lib/api"
 import {
@@ -24,6 +24,13 @@ import {
     getPaidConditionWindow,
     utcCalendarDaysBetween,
 } from "@/lib/condition-window"
+import { cn } from "@/lib/utils"
+import {
+    PageContainer, PageHeader, Panel, EmptyState, SkeletonRows, InitialsAvatar, StatusPill, toneForStatus,
+} from "@/components/dashboard/kit"
+import {
+    fieldInput, fieldSelect, IconField, SummaryRow, CheckItem, FormActionBar, StepBadge,
+} from "@/components/dashboard/forms/form-kit"
 
 
 
@@ -45,7 +52,7 @@ interface Question {
 
 export default function CreateProgressPage() {
     return (
-        <Suspense fallback={<div className="p-8 flex justify-center"><Loader2 className="animate-spin text-muted-foreground w-8 h-8" /></div>}>
+        <Suspense fallback={<PageContainer><SkeletonRows rows={6} /></PageContainer>}>
             <CreateProgressContent />
         </Suspense>
     )
@@ -315,119 +322,202 @@ function CreateProgressContent() {
         progressMutation.mutate()
     }
 
+    // Plain-English recap so staff can see the exact schedule they're building
+    // instead of decoding "frequency/occurrences".
+    const scheduleRecap = (() => {
+        const freq = Number(frequency)
+        const occ = Number(occurrences)
+        if (!startDate || !Number.isInteger(freq) || freq <= 0 || !Number.isInteger(occ) || occ <= 0) {
+            return null
+        }
+        const start = new Date(`${startDate}T00:00:00.000Z`)
+        if (isNaN(start.getTime())) return null
+        const lastDateKey = addUtcCalendarDays(startDate, freq * (occ - 1))
+        if (!lastDateKey) return null
+        const last = new Date(`${lastDateKey}T00:00:00.000Z`)
+        return {
+            occ,
+            countPhrase: `${occ} check-in${occ > 1 ? "s" : ""}`,
+            everyPhrase: freq === 1 ? "one per day" : `one every ${freq} days`,
+            cadence: freq === 1 ? "Daily" : `Every ${freq} days`,
+            first: format(start, "d MMM yyyy"),
+            last: format(last, "d MMM yyyy"),
+        }
+    })()
+
+    const questionsComplete =
+        questions.length > 0 &&
+        questions.every(q => q.question.trim() && (q.isText || (q.options && q.options.length >= 2)))
+    const conditionLabel = selectedCondition?.disease?.name as string | undefined
+    const submitDisabled = progressMutation.isPending || !paidWindow || scheduleOutsidePaidWindow
+    const optionLetter = (i: number) => String.fromCharCode(65 + (i % 26))
+
     return (
-        <div className="flex flex-1 flex-col p-4 md:p-6 lg:p-8 w-full max-w-5xl mx-auto">
-            <div className="mb-6">
-                <h1 className="text-3xl font-bold tracking-tight">Progress Tracking Builder</h1>
-                <p className="mt-2 text-muted-foreground">
-                    Schedule dynamic progress check-ins with patients and attach custom questionnaires.
-                </p>
-            </div>
+        <PageContainer className={cn(patient && activeMobileSearch && "pb-0 md:pb-0")}>
+            <PageHeader
+                eyebrow="Clinical setup"
+                title="Progress builder"
+                description="Schedule follow-up check-ins for a patient's condition and design the questionnaire they answer each time."
+                actions={activeMobileSearch ? (
+                    <Button variant="outline" onClick={() => setActiveMobileSearch(null)} className="h-10 rounded-xl gap-1.5 bg-white">
+                        <ArrowLeft className="h-4 w-4" /> Change patient
+                    </Button>
+                ) : undefined}
+            />
 
             <AnimatePresence mode="wait">
                 {!activeMobileSearch ? (
                     <motion.div
                         key="search"
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -20 }}
-                        className="flex flex-1 items-center justify-center min-h-[400px]"
+                        exit={{ opacity: 0, y: -12 }}
+                        className="flex flex-1 justify-center pt-2 md:pt-10"
                     >
-                        <Card className="w-full max-w-md shadow-sm border-dashed">
-                            <CardHeader className="text-center pb-2">
-                                <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
-                                    <Search className="h-6 w-6 text-primary" />
+                        <div className="w-full max-w-lg">
+                            <Panel>
+                                <div className="flex flex-col items-center text-center">
+                                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-blue/10 text-brand-blue">
+                                        <UserSearch className="h-6 w-6" />
+                                    </span>
+                                    <h2 className="font-display mt-4 text-xl font-semibold tracking-[-0.02em] text-foreground">Find the patient</h2>
+                                    <p className="mt-1.5 max-w-sm text-sm text-muted-foreground">
+                                        Enter the patient&apos;s mobile number to pull up their active conditions.
+                                    </p>
                                 </div>
-                                <CardTitle>Find Patient</CardTitle>
-                                <CardDescription>Enter patient mobile number to pull up their active conditions.</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <form onSubmit={handleSearch} className="space-y-4">
+                                <form onSubmit={handleSearch} className="mt-6 space-y-3">
                                     <div className="space-y-2">
-                                        <Label>Mobile Number</Label>
-                                        <div className="relative">
-                                            <Phone className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                                        <Label htmlFor="pb-mobile">Mobile number</Label>
+                                        <IconField icon={Phone}>
                                             <Input
+                                                id="pb-mobile"
                                                 placeholder="9876543210"
-                                                className="pl-9 h-11 text-base"
+                                                inputMode="tel"
+                                                autoComplete="off"
+                                                className={cn(fieldInput, "pl-10 tabular-nums")}
                                                 value={mobileNumber}
                                                 onChange={(e) => setMobileNumber(e.target.value)}
                                             />
-                                        </div>
+                                        </IconField>
                                     </div>
-                                    <Button type="submit" className="w-full h-11 text-base font-medium">
-                                        <Search className="mr-2 h-4 w-4" /> Start Form Builder
+                                    <Button type="submit" className="h-11 w-full rounded-xl text-[15px] font-semibold">
+                                        <Search className="h-4 w-4" /> Start form builder
                                     </Button>
                                 </form>
-                            </CardContent>
-                        </Card>
+                            </Panel>
+
+                            <ol className="mt-6 grid grid-cols-3 gap-3 text-center">
+                                {[
+                                    { icon: Stethoscope, label: "Pick a condition" },
+                                    { icon: CalendarClock, label: "Set the schedule" },
+                                    { icon: ListChecks, label: "Write questions" },
+                                ].map((s, i) => (
+                                    <li key={s.label} className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-white/60 px-2 py-4">
+                                        <s.icon className="h-4 w-4 text-brand-blue" />
+                                        <span className="text-xs font-medium text-muted-foreground">
+                                            <span className="text-foreground">{i + 1}.</span> {s.label}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ol>
+                        </div>
                     </motion.div>
                 ) : patientQuery.isLoading ? (
-                    <motion.div key="loading" className="flex justify-center py-20">
-                        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+                    <motion.div key="loading" className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+                        <Panel><SkeletonRows rows={4} /></Panel>
+                        <Panel className="hidden lg:flex"><SkeletonRows rows={4} /></Panel>
                     </motion.div>
                 ) : patientQuery.isError ? (
-                    <motion.div key="error" className="flex flex-col items-center justify-center py-20 gap-4">
-                        <AlertCircle className="h-12 w-12 text-red-500" />
-                        <p className="text-lg font-medium">Patient not found</p>
-                        <Button variant="outline" onClick={() => setActiveMobileSearch(null)}>Back to search</Button>
+                    <motion.div key="error" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                        <EmptyState
+                            icon={AlertCircle}
+                            title="Patient not found"
+                            description={<>No patient is registered with <span className="font-medium text-foreground tabular-nums">{activeMobileSearch}</span>. Check the number or enroll them first.</>}
+                            className="bg-white py-16"
+                            action={
+                                <div className="flex flex-wrap justify-center gap-2">
+                                    <Button variant="outline" className="h-10 rounded-xl bg-white" onClick={() => setActiveMobileSearch(null)}>
+                                        <ArrowLeft className="h-4 w-4" /> Back to search
+                                    </Button>
+                                    <Button asChild className="h-10 rounded-xl">
+                                        <Link href="/dashboard/create-patient">Enroll patient</Link>
+                                    </Button>
+                                </div>
+                            }
+                        />
                     </motion.div>
                 ) : patient ? (
                     <motion.div
                         key="builder"
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="space-y-6"
+                        className="flex flex-col gap-6"
                     >
-                        <Button variant="ghost" size="sm" onClick={() => setActiveMobileSearch(null)} className="gap-1.5 text-muted-foreground -ml-4">
-                            <ArrowLeft className="h-4 w-4" /> Back to search
-                        </Button>
-
-                        {/* Meta config layer */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <Card className="shadow-sm">
-                                <CardHeader>
-                                    <CardTitle className="text-base flex items-center gap-2">
-                                        <div className="h-6 w-6 rounded-full bg-primary/20 flex items-center justify-center text-primary text-xs font-bold">1</div>
-                                        Patient & Condition Targeting
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent className="space-y-4">
-                                    <div>
-                                        <Label className="text-muted-foreground text-xs uppercase font-semibold">Selected Patient : {patient.id}</Label>
-                                        <p className="font-medium text-lg">{patient.name} <span className="text-sm font-normal text-muted-foreground ml-2">({patient.mobileNumber})</span></p>
+                        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+                            <div className="flex min-w-0 flex-col gap-6">
+                                {/* 1 — Patient & condition */}
+                                <Panel
+                                    icon={Stethoscope}
+                                    title={<span className="flex items-center gap-2">Patient &amp; condition</span>}
+                                    description="Check-ins are attached to one of the patient's conditions."
+                                    action={<StepBadge n={1} done={!!selectedConditionId} />}
+                                >
+                                    <div className="flex items-center gap-3 rounded-xl bg-brand-mist p-3 ring-1 ring-border">
+                                        <InitialsAvatar name={patient.name} className="h-11 w-11 text-sm" />
+                                        <div className="min-w-0 flex-1">
+                                            <p className="truncate font-semibold text-foreground">{patient.name}</p>
+                                            <p className="truncate text-[13px] text-muted-foreground tabular-nums">
+                                                {patient.mobileNumber} <span className="text-slate-300">·</span> ID {patient.id}
+                                            </p>
+                                        </div>
+                                        <StatusPill tone="neutral" dot={false} className="hidden sm:inline-flex">
+                                            {conditions.length} condition{conditions.length === 1 ? "" : "s"}
+                                        </StatusPill>
                                     </div>
 
-                                    <div className="space-y-2">
-                                        <Label>Target Condition</Label>
+                                    <div className="mt-5 space-y-2">
+                                        <Label>Target condition</Label>
                                         <Select value={selectedConditionId} onValueChange={setSelectedConditionId}>
-                                            <SelectTrigger>
+                                            <SelectTrigger className={fieldSelect}>
                                                 <SelectValue placeholder="Select patient condition..." />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 {conditions.length === 0 && <SelectItem value="none" disabled>No active conditions found</SelectItem>}
                                                 {conditions.map((c: any) => (
                                                     <SelectItem key={c.id} value={String(c.id)}>
-                                                        {c.disease?.name} (paid through {getPaidConditionWindow(c)?.end ?? "unknown"}) - {c.status}
+                                                        {c.disease?.name} · paid through {getPaidConditionWindow(c)?.end ?? "unknown"} · {c.status}
                                                     </SelectItem>
                                                 ))}
                                             </SelectContent>
                                         </Select>
+                                        {conditions.length === 0 ? (
+                                            <p className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-[13px] text-amber-800">
+                                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                                                <span>
+                                                    This patient has no conditions yet.{" "}
+                                                    <Link href={`/dashboard/patients?mobile=${encodeURIComponent(patient.mobileNumber)}`} className="font-medium underline underline-offset-2">
+                                                        Add one from their profile
+                                                    </Link>{" "}first.
+                                                </span>
+                                            </p>
+                                        ) : (
+                                            <p className="text-[13px] text-muted-foreground">
+                                                The schedule must fit inside the condition&apos;s paid window.
+                                            </p>
+                                        )}
                                     </div>
-                                </CardContent>
-                            </Card>
+                                </Panel>
 
-                            <Card className="shadow-sm">
-                                <CardHeader>
-                                    <CardTitle className="text-base flex items-center gap-2">
-                                        <div className="h-6 w-6 rounded-full bg-primary/20 flex items-center justify-center text-primary text-xs font-bold">2</div>
-                                        Check-in Schedule
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent>
-                                    <div className="grid grid-cols-2 gap-4">
+                                {/* 2 — Schedule */}
+                                <Panel
+                                    icon={CalendarClock}
+                                    title="Check-in schedule"
+                                    description="When and how often the patient is contacted. Pick an end date to work out the number of check-ins."
+                                    action={<StepBadge n={2} done={!!paidWindow && !scheduleOutsidePaidWindow} />}
+                                >
+                                    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                                         <div className="space-y-2">
-                                            <Label>Start Date</Label>
+                                            <Label>Start date</Label>
                                             <Input
                                                 type="date"
                                                 value={startDate}
@@ -435,10 +525,11 @@ function CreateProgressContent() {
                                                 max={paidWindow?.end}
                                                 onChange={e => setStartDate(e.target.value)}
                                                 disabled={!paidWindow}
+                                                className={cn(fieldInput, "block")}
                                             />
                                         </div>
                                         <div className="space-y-2">
-                                            <Label>End Date</Label>
+                                            <Label>End date</Label>
                                             <Input
                                                 type="date"
                                                 value={computedEndDate}
@@ -446,172 +537,247 @@ function CreateProgressContent() {
                                                 max={paidWindow?.end}
                                                 onChange={e => handleEndDateChange(e.target.value)}
                                                 disabled={!paidWindow}
+                                                className={cn(fieldInput, "block")}
                                             />
                                         </div>
-                                        <div className="space-y-2 col-span-2">
-                                            <Label>Repeat Every</Label>
+                                        <div className="col-span-2 space-y-2 sm:col-span-1">
+                                            <Label>Repeat every</Label>
                                             <div className="relative">
-                                                <Input type="number" min="1" step="1" value={frequency} onChange={e => setFrequency(e.target.value)} className="pr-14" />
-                                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none">days</span>
+                                                <Input type="number" min="1" step="1" value={frequency} onChange={e => setFrequency(e.target.value)} className={cn(fieldInput, "pr-14 tabular-nums")} />
+                                                <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">days</span>
                                             </div>
                                         </div>
-                                        {(() => {
-                                            // Plain-English recap so staff can see the exact schedule
-                                            // they're building instead of decoding "frequency/occurrences".
-                                            const freq = Number(frequency)
-                                            const occ = Number(occurrences)
-                                            if (!startDate || !Number.isInteger(freq) || freq <= 0 || !Number.isInteger(occ) || occ <= 0) {
-                                                return null
-                                            }
-                                            const start = new Date(`${startDate}T00:00:00.000Z`)
-                                            if (isNaN(start.getTime())) return null
-                                            const lastDateKey = addUtcCalendarDays(startDate, freq * (occ - 1))
-                                            if (!lastDateKey) return null
-                                            const last = new Date(`${lastDateKey}T00:00:00.000Z`)
-                                            const countPhrase = `${occ} check-in${occ > 1 ? "s" : ""}`
-                                            const everyPhrase = freq === 1 ? "one per day" : `one every ${freq} days`
-                                            return (
-                                                <p className="col-span-2 rounded-lg bg-primary/5 border border-primary/10 px-3 py-2 text-sm text-muted-foreground">
-                                                    <span className="font-medium text-foreground">{countPhrase}</span>
-                                                    {" — "}{everyPhrase} — starting {format(start, "d MMM yyyy")}
-                                                    {occ > 1 ? `, last on ${format(last, "d MMM yyyy")}` : ""}.
-                                                </p>
-                                            )
-                                        })()}
+                                    </div>
+
+                                    <div className="mt-4 space-y-2.5">
+                                        {!paidWindow && (
+                                            <p className="flex items-start gap-2 rounded-xl border border-border bg-brand-mist px-3 py-2.5 text-[13px] text-muted-foreground">
+                                                <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                                                Select a condition above to unlock the dates.
+                                            </p>
+                                        )}
+                                        {scheduleRecap && (
+                                            <p className="flex items-start gap-2 rounded-xl border border-brand-blue/15 bg-brand-blue/[0.05] px-3 py-2.5 text-sm text-slate-600">
+                                                <Repeat className="mt-0.5 h-4 w-4 shrink-0 text-brand-blue" />
+                                                <span>
+                                                    <span className="font-semibold text-foreground">{scheduleRecap.countPhrase}</span>
+                                                    {" — "}{scheduleRecap.everyPhrase} — starting {scheduleRecap.first}
+                                                    {scheduleRecap.occ > 1 ? `, last on ${scheduleRecap.last}` : ""}.
+                                                </span>
+                                            </p>
+                                        )}
                                         {paidWindow && (
-                                            <p className="col-span-2 rounded-lg border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-                                                Paid condition window: <span className="font-medium text-foreground">{paidWindow.start} to {paidWindow.end}</span>.
-                                                {" "}To schedule later check-ins, extend the condition from the patient profile first.
+                                            <p className="flex items-start gap-2 rounded-xl border border-border bg-brand-mist px-3 py-2.5 text-[13px] text-muted-foreground">
+                                                <CalendarRange className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                                                <span>
+                                                    Paid condition window: <span className="font-medium text-foreground tabular-nums">{paidWindow.start} to {paidWindow.end}</span>.
+                                                    {" "}To schedule later check-ins, extend the condition from the patient profile first.
+                                                </span>
                                             </p>
                                         )}
                                         {scheduleOutsidePaidWindow && (
-                                            <p className="col-span-2 rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+                                            <p className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700">
+                                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                                                 This schedule exceeds the paid condition end date. Reduce the schedule or extend the condition.
                                             </p>
                                         )}
                                     </div>
-                                </CardContent>
-                            </Card>
-                        </div>
+                                </Panel>
 
-                        {/* Questions builder layer */}
-                        <Card className="shadow-sm border-primary/20 relative overflow-hidden">
-                            <div className="absolute top-0 left-0 w-1 h-full bg-primary"></div>
-                            <CardHeader>
-                                <CardTitle className="text-lg flex items-center gap-2">
-                                    <div className="h-6 w-6 rounded-full bg-primary/20 flex items-center justify-center text-primary text-xs font-bold">3</div>
-                                    Questionnaire Form Builder
-                                </CardTitle>
-                                <CardDescription>Design the questions the patient will receive at each check-in interval.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="space-y-6">
-                                {questions.length === 0 ? (
-                                    <div className="text-center py-6 text-muted-foreground border-2 border-dashed rounded-lg">
-                                        No questions configured yet. Add some questions below.
-                                    </div>
-                                ) : (
-                                    <div className="space-y-4">
-                                        {questions.map((q, index) => (
-                                            <div key={q.id} className="p-4 rounded-xl border bg-muted/20 relative group">
-                                                <div className="absolute top-4 right-4 flex items-center gap-2">
-                                                    <span className="text-xs font-semibold text-muted-foreground mr-2">Q{index + 1}</span>
-                                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive opacity-0 group-hover:opacity-100 transition-opacity" onClick={() => removeQuestion(q.id)}>
-                                                        <Trash2 className="h-4 w-4" />
-                                                    </Button>
-                                                </div>
-
-                                                <div className="flex flex-col md:flex-row gap-4 mb-4">
-                                                    <div className="flex-1 space-y-2">
-                                                        <Label>Question text</Label>
-                                                        <Input
-                                                            placeholder="e.g. Rate your pain from 1-10"
-                                                            value={q.question}
-                                                            onChange={e => updateQuestion(q.id, { question: e.target.value })}
-                                                            className="bg-background"
-                                                        />
-                                                    </div>
-                                                    <div className="w-full md:w-48 space-y-2 shrink-0">
-                                                        <Label>Question Type</Label>
-                                                        <Select
-                                                            value={q.isText ? "TEXT" : "MULTIPLE_CHOICE"}
-                                                            onValueChange={(val: QuestionType) => updateQuestion(q.id, { isText: val === "TEXT" })}
+                                {/* 3 — Questionnaire */}
+                                <Panel
+                                    icon={ListChecks}
+                                    title="Questionnaire"
+                                    description="The questions the patient answers at every check-in."
+                                    action={<StepBadge n={3} done={questionsComplete} />}
+                                >
+                                    {questions.length === 0 ? (
+                                        <EmptyState
+                                            icon={MessageSquareText}
+                                            title="No questions yet"
+                                            description="Add free-text or multiple-choice questions, e.g. “How is your pain today?”"
+                                            className="py-10"
+                                            action={
+                                                <Button type="button" onClick={addQuestion} className="h-10 rounded-xl">
+                                                    <Plus className="h-4 w-4" /> Add first question
+                                                </Button>
+                                            }
+                                        />
+                                    ) : (
+                                        <div className="space-y-4">
+                                            <AnimatePresence initial={false}>
+                                                {questions.map((q, index) => {
+                                                    const missingText = !q.question.trim()
+                                                    const fewOptions = !q.isText && (!q.options || q.options.length < 2)
+                                                    return (
+                                                        <motion.div
+                                                            key={q.id}
+                                                            layout
+                                                            initial={{ opacity: 0, y: 8 }}
+                                                            animate={{ opacity: 1, y: 0 }}
+                                                            exit={{ opacity: 0, scale: 0.98 }}
+                                                            transition={{ duration: 0.18 }}
+                                                            className="rounded-2xl border border-border bg-white p-4 shadow-[0_1px_2px_rgba(10,22,48,0.04)] md:p-5"
                                                         >
-                                                            <SelectTrigger className="bg-background">
-                                                                <SelectValue />
-                                                            </SelectTrigger>
-                                                            <SelectContent>
-                                                                <SelectItem value="TEXT">Short/Long Text</SelectItem>
-                                                                <SelectItem value="MULTIPLE_CHOICE">Multiple Choice</SelectItem>
-                                                            </SelectContent>
-                                                        </Select>
-                                                    </div>
-                                                </div>
+                                                            <div className="flex items-center gap-3">
+                                                                <span className="flex h-7 min-w-7 items-center justify-center rounded-lg bg-brand-navy px-1.5 text-xs font-semibold text-white tabular-nums">
+                                                                    Q{index + 1}
+                                                                </span>
+                                                                <span className="text-sm font-medium text-muted-foreground">
+                                                                    {q.isText ? "Text answer" : `Multiple choice · ${q.options?.length ?? 0} options`}
+                                                                </span>
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="ghost"
+                                                                    size="icon"
+                                                                    aria-label={`Remove question ${index + 1}`}
+                                                                    className="ml-auto h-9 w-9 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"
+                                                                    onClick={() => removeQuestion(q.id)}
+                                                                >
+                                                                    <Trash2 className="h-4 w-4" />
+                                                                </Button>
+                                                            </div>
 
-                                                {/* Options builder for MULTIPLE_CHOICE */}
-                                                {!q.isText && q.options && (
-                                                    <div className="mt-4 pt-4 border-t border-muted-foreground/20 space-y-3">
-                                                        <Label className="text-xs uppercase text-muted-foreground font-bold tracking-wider">Answer Options</Label>
-                                                        <div className="space-y-2">
-                                                            {q.options.map((opt, optIndex) => (
-                                                                <div key={opt.id} className="flex items-center gap-2">
-                                                                    <div className="flex items-center justify-center w-6 text-xs font-medium text-muted-foreground bg-background rounded border h-9">{optIndex + 1}</div>
+                                                            <div className="mt-4 flex flex-col gap-4 md:flex-row">
+                                                                <div className="flex-1 space-y-2">
+                                                                    <Label>Question text</Label>
                                                                     <Input
-                                                                        placeholder="Option text..."
-                                                                        value={opt.text}
-                                                                        onChange={e => updateOption(q.id, opt.id, e.target.value)}
-                                                                        className="h-9 bg-background flex-1"
+                                                                        placeholder="e.g. Rate your pain from 1-10"
+                                                                        value={q.question}
+                                                                        onChange={e => updateQuestion(q.id, { question: e.target.value })}
+                                                                        className={fieldInput}
                                                                     />
-                                                                    <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-destructive shrink-0" onClick={() => removeOption(q.id, opt.id)}>
-                                                                        <XIcon className="h-4 w-4" />
+                                                                </div>
+                                                                <div className="w-full shrink-0 space-y-2 md:w-52">
+                                                                    <Label>Answer type</Label>
+                                                                    <Select
+                                                                        value={q.isText ? "TEXT" : "MULTIPLE_CHOICE"}
+                                                                        onValueChange={(val: QuestionType) => updateQuestion(q.id, { isText: val === "TEXT" })}
+                                                                    >
+                                                                        <SelectTrigger className={fieldSelect}>
+                                                                            <SelectValue />
+                                                                        </SelectTrigger>
+                                                                        <SelectContent>
+                                                                            <SelectItem value="TEXT">Short/Long Text</SelectItem>
+                                                                            <SelectItem value="MULTIPLE_CHOICE">Multiple Choice</SelectItem>
+                                                                        </SelectContent>
+                                                                    </Select>
+                                                                </div>
+                                                            </div>
+
+                                                            {/* Options builder for MULTIPLE_CHOICE */}
+                                                            {!q.isText && q.options && (
+                                                                <div className="mt-4 rounded-xl bg-brand-mist p-3 ring-1 ring-border md:p-4">
+                                                                    <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">Answer options</p>
+                                                                    <div className="mt-3 space-y-2">
+                                                                        {q.options.map((opt, optIndex) => (
+                                                                            <div key={opt.id} className="flex items-center gap-2">
+                                                                                <span className="flex h-10 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-xs font-semibold text-muted-foreground ring-1 ring-border">
+                                                                                    {optionLetter(optIndex)}
+                                                                                </span>
+                                                                                <Input
+                                                                                    placeholder="Option text..."
+                                                                                    value={opt.text}
+                                                                                    onChange={e => updateOption(q.id, opt.id, e.target.value)}
+                                                                                    className={cn(fieldInput, "h-10 flex-1")}
+                                                                                />
+                                                                                <Button
+                                                                                    type="button"
+                                                                                    variant="ghost"
+                                                                                    size="icon"
+                                                                                    aria-label={`Remove option ${optionLetter(optIndex)}`}
+                                                                                    className="h-10 w-10 shrink-0 rounded-lg text-slate-400 hover:bg-red-50 hover:text-red-600"
+                                                                                    onClick={() => removeOption(q.id, opt.id)}
+                                                                                >
+                                                                                    <X className="h-4 w-4" />
+                                                                                </Button>
+                                                                            </div>
+                                                                        ))}
+                                                                    </div>
+                                                                    <Button type="button" variant="ghost" size="sm" onClick={() => addOption(q.id)} className="mt-2 h-9 gap-1.5 rounded-lg text-brand-blue hover:bg-brand-blue/10 hover:text-brand-blue">
+                                                                        <Plus className="h-4 w-4" /> Add option
                                                                     </Button>
                                                                 </div>
-                                                            ))}
-                                                        </div>
-                                                        <Button variant="outline" size="sm" onClick={() => addOption(q.id)} className="gap-1.5 border-dashed">
-                                                            <Plus className="h-4 w-4" /> Add Option
-                                                        </Button>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        ))}
-                                    </div>
-                                )}
+                                                            )}
 
-                                <Button variant="secondary" onClick={addQuestion} className="w-full border border-dashed border-primary/30 gap-2">
-                                    <Plus className="h-4 w-4" /> Add Another Question
-                                </Button>
-                            </CardContent>
-                            <CardFooter className="bg-primary/5 border-t px-6 py-4 flex items-center justify-between">
-                                <p className="text-sm text-muted-foreground italic">Review your configuration carefully before deploying to patient.</p>
-                                <Button onClick={handleSubmit} size="lg" className="min-w-32 gap-2 shadow-sm font-semibold" disabled={progressMutation.isPending || !paidWindow || scheduleOutsidePaidWindow}>
-                                    {progressMutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Scheduling...</> : <><Send className="h-4 w-4" /> Schedule Check-ins</>}
-                                </Button>
-                            </CardFooter>
-                        </Card>
+                                                            {(missingText || fewOptions) && (
+                                                                <p className="mt-3 flex items-center gap-1.5 text-[13px] font-medium text-amber-700">
+                                                                    <AlertCircle className="h-3.5 w-3.5" />
+                                                                    {missingText ? "Add the question text." : "Multiple choice needs at least 2 options."}
+                                                                </p>
+                                                            )}
+                                                        </motion.div>
+                                                    )
+                                                })}
+                                            </AnimatePresence>
 
+                                            <button
+                                                type="button"
+                                                onClick={addQuestion}
+                                                className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-slate-300 text-sm font-medium text-slate-600 transition-colors outline-none hover:border-brand-blue hover:bg-brand-blue/[0.04] hover:text-brand-blue focus-visible:ring-[3px] focus-visible:ring-ring/40"
+                                            >
+                                                <Plus className="h-4 w-4" /> Add another question
+                                            </button>
+                                        </div>
+                                    )}
+                                </Panel>
+                            </div>
+
+                            {/* ── Summary ── */}
+                            <aside className="hidden lg:sticky lg:top-20 lg:flex lg:flex-col lg:gap-4">
+                                <Panel icon={ClipboardList} title="Summary" description="What will be scheduled.">
+                                    <dl className="divide-y divide-border">
+                                        <SummaryRow label="Patient" value={<span className="block truncate">{patient.name}</span>} />
+                                        <SummaryRow
+                                            label="Condition"
+                                            value={conditionLabel ? (
+                                                <span className="inline-flex items-center gap-2">
+                                                    {conditionLabel}
+                                                    {selectedCondition?.status && (
+                                                        <StatusPill tone={toneForStatus(selectedCondition.status)} className="capitalize">
+                                                            {String(selectedCondition.status).toLowerCase()}
+                                                        </StatusPill>
+                                                    )}
+                                                </span>
+                                            ) : "Not selected"}
+                                            muted={!conditionLabel}
+                                        />
+                                        <SummaryRow label="Check-ins" value={scheduleRecap ? scheduleRecap.occ : "—"} muted={!scheduleRecap} />
+                                        <SummaryRow label="Cadence" value={scheduleRecap?.cadence ?? "—"} muted={!scheduleRecap} />
+                                        <SummaryRow label="First" value={scheduleRecap?.first ?? "—"} muted={!scheduleRecap} />
+                                        <SummaryRow label="Last" value={scheduleRecap?.last ?? "—"} muted={!scheduleRecap} />
+                                        <SummaryRow label="Questions" value={questions.length} muted={questions.length === 0} />
+                                    </dl>
+                                </Panel>
+                                <Panel>
+                                    <p className="text-sm font-semibold text-foreground">Ready to schedule</p>
+                                    <ul className="mt-3 space-y-2.5">
+                                        <CheckItem ok={!!selectedConditionId}>Condition selected</CheckItem>
+                                        <CheckItem ok={!!paidWindow && !scheduleOutsidePaidWindow}>Schedule fits the paid window</CheckItem>
+                                        <CheckItem ok={questions.length > 0}>At least one question</CheckItem>
+                                        <CheckItem ok={questionsComplete}>Every question is complete</CheckItem>
+                                    </ul>
+                                </Panel>
+                            </aside>
+                        </div>
+
+                        <FormActionBar
+                            hint={
+                                <span className="tabular-nums">
+                                    {scheduleRecap ? scheduleRecap.countPhrase : "No schedule yet"} · {questions.length} question{questions.length === 1 ? "" : "s"}
+                                </span>
+                            }
+                        >
+                            <Button type="button" variant="outline" onClick={() => setActiveMobileSearch(null)} className="h-11 rounded-xl px-5">
+                                Cancel
+                            </Button>
+                            <Button type="button" onClick={handleSubmit} className="h-11 rounded-xl px-6 font-semibold shadow-sm" disabled={submitDisabled}>
+                                {progressMutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Scheduling...</> : <><Send className="h-4 w-4" /> Schedule check-ins</>}
+                            </Button>
+                        </FormActionBar>
                     </motion.div>
                 ) : null}
             </AnimatePresence>
-        </div>
-    )
-}
-
-function XIcon({ className }: { className?: string }) {
-    return (
-        <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className={className}
-        >
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-        </svg>
+        </PageContainer>
     )
 }

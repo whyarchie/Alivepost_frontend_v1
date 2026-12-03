@@ -1,229 +1,245 @@
 "use client"
 
-import { CTASection } from "@/components/cta-section"
-import { Footer } from "@/components/footer"
-import { HeroHighlight, Highlight } from "@/components/ui/hero-highlight"
-import { HoverEffect } from "@/components/ui/card-hover-effect"
-import { BackgroundBeams } from "@/components/ui/background-beams"
-import { BentoGrid, BentoGridItem } from "@/components/ui/bento-grid"
-import { HoverBorderGradient } from "@/components/ui/hover-border-gradient"
-import { motion } from "framer-motion"
-import Image from "next/image"
+import Image, { type StaticImageData } from "next/image"
 import Link from "next/link"
+import { motion } from "framer-motion"
+import { ArrowRight, BrainCircuit, Globe2, HeartHandshake, ShieldCheck, Stethoscope, Users } from "lucide-react"
+import { PageHero, primaryButton } from "@/components/landing/page-hero"
+import { EASE, Reveal, SectionHeading } from "@/components/landing/primitives"
+import { cn } from "@/lib/utils"
 import about1 from "@/public/about1.jpg"
 import about2 from "@/public/about2.jpg"
 import about3 from "@/public/about3.avif"
 import about4 from "@/public/about4.jpg"
+
 const values = [
-    {
-        title: "Patient-First",
-        description: "Every decision we make is rooted in improving patient outcomes and standardizing care.",
-    },
-    {
-        title: "Innovation-Driven",
-        description: "We leverage cutting-edge AI and data analytics to anticipate needs before they become emergencies.",
-    },
-    {
-        title: "Clinical Accuracy",
-        description: "Built alongside medical professionals to ensure our protocols meet the highest standards of care.",
-    },
-    {
-        title: "Continuous Empathy",
-        description: "Technology is our tool, but empathy is our guide. We care deeply about the recovery journey.",
-    },
-    {
-        title: "Security & Trust",
-        description: "We adhere strictly to data privacy and security, keeping patient data safe and compliant.",
-    },
-    {
-        title: "Accessibility",
-        description: "Making high-quality post-discharge care available to everyone, everywhere.",
-    },
+  {
+    icon: Users,
+    title: "Patient-first",
+    description: "Every decision we make is rooted in improving patient outcomes and standardizing care.",
+  },
+  {
+    icon: BrainCircuit,
+    title: "Innovation-driven",
+    description: "We leverage cutting-edge AI and data analytics to anticipate needs before they become emergencies.",
+  },
+  {
+    icon: Stethoscope,
+    title: "Clinical accuracy",
+    description: "Built alongside medical professionals to ensure our protocols meet the highest standards of care.",
+  },
+  {
+    icon: HeartHandshake,
+    title: "Continuous empathy",
+    description: "Technology is our tool, but empathy is our guide. We care deeply about the recovery journey.",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Security & trust",
+    description: "We adhere strictly to data privacy and security, keeping patient data safe and compliant.",
+  },
+  {
+    icon: Globe2,
+    title: "Accessibility",
+    description: "Making high-quality post-discharge care available to everyone, everywhere.",
+  },
 ]
 
-const team = [
-    {
-        name: "Abhishek Kumar",
-        role: "Founder & CEO",
-        image: "/team/abhishek.jpg",
-    },
-    {
-        name: "Shivam Singh",
-        role: "CTO",
-        image: "",
-    }
+// Add a photo by placing it in /public/team and setting `image` (e.g. "/team/abhishek.jpg").
+const team: { name: string; role: string; image?: string }[] = [
+  { name: "Abhishek Kumar", role: "Founder & CEO" },
+  { name: "Shivam Singh", role: "CTO" },
 ]
 
-const impactItems = [
-    {
-        title: "Patients Monitored",
-        description: "Continuously tracked after discharge, reducing readmission rates by 30%.",
-        header: (
-            <div className="flex flex-1 w-full h-full min-h-[6rem] rounded-xl overflow-hidden relative">
-                <Image src={about1} alt="10,000+ Patients Monitored" fill className="object-cover" />
-            </div>
-        ),
-        className: "md:col-span-2",
-    },
-    {
-        title: "24/7 AI Assistance",
-        description: "Our AI systems process health queries round the clock.",
-        header: (
-            <div className="flex flex-1 w-full h-full min-h-[6rem] rounded-xl overflow-hidden relative">
-                <Image src={about2} alt="24/7 AI Assistance" fill className="object-cover" />
-            </div>
-        ),
-        className: "md:col-span-1",
-    },
-    {
-        title: "Zero Setup Cost",
-        description: "Hospitals embed our solution directly into their workflow.",
-        header: (
-            <div className="flex flex-1 w-full h-full min-h-[6rem] rounded-xl overflow-hidden relative">
-                <Image src={about3} alt="Zero Setup Cost" fill className="object-cover" />
-            </div>
-        ),
-        className: "md:col-span-1",
-    },
-    {
-        title: "Real-time Alerts",
-        description: "Detecting anomalies instantly and routing alerts to the right medical staff.",
-        header: (
-            <div className="flex flex-1 w-full h-full min-h-[6rem] rounded-xl overflow-hidden relative">
-                <Image src={about4} alt="Real-time Alerts" fill className="object-cover" />
-            </div>
-        ),
-        className: "md:col-span-2",
-    },
+const impactItems: { title: string; description: string; image: StaticImageData; alt: string; className: string }[] = [
+  {
+    title: "Patients monitored",
+    description: "Continuously tracked after discharge, reducing readmission rates by 30%.",
+    image: about1,
+    alt: "Patient being monitored after discharge",
+    className: "md:col-span-2",
+  },
+  {
+    title: "24/7 AI assistance",
+    description: "Our AI systems process health queries round the clock.",
+    image: about2,
+    alt: "AI assistance",
+    className: "md:col-span-1",
+  },
+  {
+    title: "Zero setup cost",
+    description: "Hospitals embed our solution directly into their workflow.",
+    image: about3,
+    alt: "Hospital workflow",
+    className: "md:col-span-1",
+  },
+  {
+    title: "Real-time alerts",
+    description: "Detecting anomalies instantly and routing alerts to the right medical staff.",
+    image: about4,
+    alt: "Medical staff receiving alerts",
+    className: "md:col-span-2",
+  },
 ]
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .map((p) => p[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase()
+}
 
 export default function About() {
-    return (
-        <main className="relative min-h-screen bg-background">
+  return (
+    <div className="relative bg-white">
+      <PageHero
+        eyebrow="About Alivepost"
+        title={
+          <>
+            Revolutionizing <br className="hidden sm:block" />
+            <span className="text-brand-gradient">post-discharge care.</span>
+          </>
+        }
+        description="At Alivepost, our mission is to ensure that no patient feels abandoned after leaving the hospital. We bridge the gap between hospital and home, delivering continuous, AI-driven care that saves lives and reduces medical burdens."
+      >
+        <Link href="/contact" className={primaryButton}>
+          Join the revolution
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 transition-transform group-hover:translate-x-0.5">
+            <ArrowRight className="h-3.5 w-3.5" />
+          </span>
+        </Link>
+      </PageHero>
 
-            {/* Hero Section */}
-            <section className="relative w-full border-b border-slate-200 overflow-hidden">
-                <HeroHighlight containerClassName="py-20 lg:py-32">
-                    <div className="relative z-10 max-w-4xl mx-auto px-6 w-full text-center">
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8 }}
-                            className="space-y-6 flex flex-col items-center"
-                        >
-                            <h1 className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-[1.1]">
-                                Revolutionizing <br className="hidden md:block" />
-                                <Highlight className="text-black inline-block mt-2">Post-Discharge Care</Highlight>
-                            </h1>
-                            <p className="text-lg md:text-xl text-slate-600 tracking-tight max-w-2xl mx-auto leading-relaxed mt-6">
-                                At Alivepost, our mission is to ensure that no patient feels abandoned after leaving the hospital. We bridge the gap between hospital and home, delivering continuous, AI-driven care that saves lives and reduces medical burdens.
-                            </p>
+      {/* Mission statement */}
+      <section className="px-6 py-28 md:py-36">
+        <Reveal className="mx-auto max-w-5xl">
+          <p className="font-display text-3xl font-medium leading-[1.2] tracking-[-0.03em] text-[#0A1630] md:text-5xl">
+            Discharge shouldn&apos;t be the end of care.{" "}
+            <span className="text-slate-400">
+              We built Alivepost so every patient goes home with a plan, a daily touchpoint, and a care team that knows
+              the moment something changes.
+            </span>
+          </p>
+        </Reveal>
+      </section>
 
-                            <div className="pt-8 w-full flex justify-center">
-                                <Link href="/contact">
-                                    <HoverBorderGradient
-                                        containerClassName="rounded-full"
-                                        as="button"
-                                        className="bg-green-600 text-white flex items-center gap-2 font-bold px-8 py-4 text-lg shadow-xl shadow-green-900/20"
-                                    >
-                                        <span>Join the Revolution</span>
-                                        <svg
-                                            className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            stroke="currentColor"
-                                        >
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                                        </svg>
-                                    </HoverBorderGradient>
-                                </Link>
-                            </div>
-                        </motion.div>
-                    </div>
-                </HeroHighlight>
-            </section>
-
-            {/* Our Impact Section (Bento Grid) */}
-            <section className="py-24 bg-white border-b border-slate-200">
-                <div className="max-w-7xl mx-auto px-6">
-                    <div className="text-center mb-16 space-y-4">
-                        <div className="inline-flex items-center gap-2 bg-green-50 text-green-700 border border-green-200 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase mb-2">
-                            Our Impact
-                        </div>
-                        <h2 className="text-3xl md:text-4xl font-bold text-slate-900">Making a Concrete Difference</h2>
-                        <p className="mt-4 text-slate-600 max-w-2xl mx-auto">
-                            The numbers speak for themselves. We are transforming the healthcare landscape.
-                        </p>
-                    </div>
-                    <BentoGrid className="max-w-5xl mx-auto">
-                        {impactItems.map((item, i) => (
-                            <BentoGridItem
-                                key={i}
-                                title={item.title}
-                                description={item.description}
-                                header={item.header}
-                                className={item.className}
-                            />
-                        ))}
-                    </BentoGrid>
+      {/* Impact */}
+      <section className="bg-[#F7F9FC] px-6 py-28 md:py-36">
+        <div className="mx-auto max-w-6xl">
+          <SectionHeading
+            eyebrow="Our impact"
+            title="Making a concrete difference."
+            description="The numbers speak for themselves. We are transforming the healthcare landscape."
+          />
+          <div className="mt-16 grid gap-4 md:grid-cols-3 md:auto-rows-[340px]">
+            {impactItems.map((item, i) => (
+              <motion.article
+                key={item.title}
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.8, ease: EASE, delay: (i % 2) * 0.1 }}
+                className={cn(
+                  "group relative isolate min-h-[300px] overflow-hidden rounded-3xl bg-[#0A1630]",
+                  item.className
+                )}
+              >
+                <Image
+                  src={item.image}
+                  alt={item.alt}
+                  fill
+                  placeholder={item.image.blurDataURL ? "blur" : "empty"}
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 66vw, 800px"
+                  className="-z-10 object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+                <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#07122A]/90 via-[#07122A]/30 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">
+                  <h3 className="font-display text-2xl font-semibold tracking-[-0.02em] text-white">{item.title}</h3>
+                  <p className="mt-2 max-w-md text-[15px] leading-relaxed text-white/75">{item.description}</p>
                 </div>
-            </section>
+              </motion.article>
+            ))}
+          </div>
+        </div>
+      </section>
 
-            {/* Values Section */}
-            <section className="py-24 bg-slate-50 border-b border-slate-200">
-                <div className="max-w-7xl mx-auto px-6">
-                    <div className="text-center mb-12">
-                        <h2 className="text-3xl md:text-4xl font-bold text-slate-900">Our Core Values</h2>
-                        <p className="mt-4 text-slate-600 max-w-2xl mx-auto">
-                            The principles that drive us to build a better healthcare ecosystem every single day.
-                        </p>
-                    </div>
-                    <HoverEffect items={values} />
+      {/* Values */}
+      <section className="px-6 py-28 md:py-36">
+        <div className="mx-auto max-w-6xl">
+          <SectionHeading
+            eyebrow="What we believe"
+            title="Our core values."
+            description="The principles that drive us to build a better healthcare ecosystem every single day."
+          />
+          <div className="mt-16 grid gap-px overflow-hidden rounded-3xl border border-slate-200/80 bg-slate-200/80 sm:grid-cols-2 lg:grid-cols-3">
+            {values.map(({ icon: Icon, title, description }, i) => (
+              <motion.div
+                key={title}
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.6, delay: (i % 3) * 0.08 }}
+                className="group bg-white p-8 transition-colors duration-300 hover:bg-[#F7F9FC]"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F2F7FF] text-[#0496FD] transition-colors group-hover:bg-[#0A1630] group-hover:text-[#7CC242]">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="font-display text-sm font-medium text-slate-300">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
                 </div>
-            </section>
+                <h3 className="font-display mt-6 text-xl font-semibold tracking-[-0.02em] text-[#0A1630]">{title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-slate-600">{description}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-            {/* Team Section */}
-            <section className="py-32 bg-slate-900 relative overflow-hidden">
-                <BackgroundBeams className="opacity-50" />
-
-                <div className="max-w-7xl mx-auto px-6 relative z-10">
-                    <div className="text-center mb-20 space-y-4">
-                        <h2 className="text-3xl md:text-5xl font-bold text-white tracking-tight">Meet the Team</h2>
-                        <p className="max-w-2xl mx-auto text-lg text-slate-300">
-                            The passionate minds working together to reshape healthcare.
-                        </p>
-                    </div>
-
-                    <div className="mx-auto grid max-w-3xl grid-cols-1 gap-8 px-4 sm:grid-cols-2 lg:gap-12">
-                        {team.map((member, idx) => (
-                            <motion.div
-                                key={member.name}
-                                initial={{ opacity: 0, y: 30 }}
-                                whileInView={{ opacity: 1, y: 0 }}
-                                viewport={{ once: true }}
-                                transition={{ duration: 0.7, delay: idx * 0.15 }}
-                                className="group relative flex flex-col items-center text-center p-6 rounded-3xl bg-white/5 backdrop-blur-sm border border-white/10 hover:bg-white/10 transition-colors"
-                            >
-                                <div className="relative w-40 h-40 md:w-48 md:h-48 rounded-full overflow-hidden mb-6 border-[6px] border-slate-800 shadow-2xl transition-transform duration-500 group-hover:scale-105 group-hover:border-green-500/50">
-                                    <Image
-                                        src={member.image}
-                                        alt={member.name}
-                                        fill
-                                        className="object-cover object-center bg-slate-800 text-slate-400"
-                                        sizes="(max-width: 768px) 160px, 192px"
-                                        onError={(e) => {
-                                            const target = e.target as HTMLImageElement;
-                                            target.src = `https://api.dicebear.com/7.x/initials/svg?seed=${member.name}&backgroundColor=166534&textColor=ffffff`;
-                                        }}
-                                    />
-                                </div>
-                                <h3 className="text-xl font-bold text-white">{member.name}</h3>
-                                <p className="text-green-400 font-medium mt-2">{member.role}</p>
-                            </motion.div>
-                        ))}
-                    </div>
+      {/* Team */}
+      <section className="relative isolate overflow-hidden bg-[#07122A] px-6 py-28 md:py-36">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <div className="bg-line-grid-dark absolute inset-0 [mask-image:radial-gradient(ellipse_60%_60%_at_50%_0%,black,transparent)]" />
+          <div className="absolute left-1/2 top-0 h-[420px] w-[820px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#7CC242]/20 blur-[140px]" />
+        </div>
+        <div className="mx-auto max-w-6xl">
+          <SectionHeading
+            dark
+            eyebrow="The team"
+            title="Meet the people behind Alivepost."
+            description="The passionate minds working together to reshape healthcare."
+          />
+          <div className="mx-auto mt-16 grid max-w-3xl gap-4 sm:grid-cols-2">
+            {team.map((member, i) => (
+              <motion.div
+                key={member.name}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.7, ease: EASE, delay: i * 0.12 }}
+                className="group flex items-center gap-5 rounded-3xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur transition-colors hover:bg-white/[0.07]"
+              >
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-gradient-to-br from-[#0496FD] to-[#7CC242]">
+                  {member.image ? (
+                    <Image src={member.image} alt={member.name} fill sizes="80px" className="object-cover" />
+                  ) : (
+                    <span className="font-display flex h-full w-full items-center justify-center text-2xl font-semibold text-white">
+                      {initials(member.name)}
+                    </span>
+                  )}
                 </div>
-            </section>
-        </main>
-    )
+                <div>
+                  <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-white">{member.name}</h3>
+                  <p className="mt-1 text-[15px] text-[#7CC242]">{member.role}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  )
 }

@@ -1,221 +1,214 @@
 "use client"
 
 import { useState } from "react"
-import { HeroHighlight, Highlight } from "@/components/ui/hero-highlight"
-import { HoverBorderGradient } from "@/components/ui/hover-border-gradient"
+import { motion } from "framer-motion"
+import { toast } from "sonner"
+import { ArrowRight, ArrowUpRight, Loader2, Mail, MapPin, Phone } from "lucide-react"
+import { PageHero } from "@/components/landing/page-hero"
+import { EASE } from "@/components/landing/primitives"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
-import { motion } from "framer-motion"
-import { useToast } from "@/hooks/use-toast"
+
+const ADDRESS = "H-53, A Block, Sector 63, Noida, Uttar Pradesh 201309"
 
 const contactMethods = [
-    {
-        title: "Email Us",
-        description: "Our friendly team is here to help.",
-        details: "Abhishekcv2015@gmail.com",
-        icon: (
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-            </svg>
-        )
-    },
-    {
-        title: "Call Us",
-        description: "Our Team is here to help.",
-        details: "+91 7607652500",
-        icon: (
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-2.896-1.596-5.48-4.18-7.076-7.076l1.293-.97c.362-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
-            </svg>
-        )
-    },
-    {
-        title: "Visit Us",
-        description: "Come say hello at our HQ.",
-        details: "H-53, A Block, Sector 63, Noida, Uttar Pradesh 201309",
-        icon: (
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-            </svg>
-        )
-    }
+  {
+    title: "Email us",
+    description: "Our friendly team is here to help.",
+    details: "Abhishekcv2015@gmail.com",
+    href: "mailto:abhishekcv2015@gmail.com",
+    icon: Mail,
+  },
+  {
+    title: "Call us",
+    description: "Our team is here to help.",
+    details: "+91 7607652500",
+    href: "tel:+917607652500",
+    icon: Phone,
+  },
+  {
+    title: "Visit us",
+    description: "Come say hello at our HQ.",
+    details: ADDRESS,
+    href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`,
+    icon: MapPin,
+  },
 ]
 
+const fieldClass =
+  "h-12 rounded-xl border-slate-200 bg-[#F7F9FC] px-4 text-[15px] shadow-none transition-colors focus-visible:border-[#0496FD] focus-visible:bg-white focus-visible:ring-4 focus-visible:ring-[#0496FD]/10"
 
 export default function Contact() {
-    const { toast } = useToast()
-    const [isSubmitting, setIsSubmitting] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
-    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault()
-        setIsSubmitting(true)
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const form = e.currentTarget
+    setIsSubmitting(true)
 
-        const formData = new FormData(e.currentTarget)
+    try {
+      const response = await fetch("https://formsubmit.co/abhishekcv2015@gmail.com", {
+        method: "POST",
+        body: new FormData(form),
+      })
 
-        try {
-            const response = await fetch("https://formsubmit.co/abhishekcv2015@gmail.com", {
-                method: "POST",
-                body: formData,
-            })
-
-            if (response.ok) {
-                toast({
-                    title: "Message sent!",
-                    description: "We'll get back to you as soon as possible.",
-                })
-                    ; (e.target as HTMLFormElement).reset()
-            } else {
-                toast({
-                    variant: "destructive",
-                    title: "Error",
-                    description: "Oops! Something went wrong. Please try again.",
-                })
-            }
-        } catch (error) {
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: "Oops! Something went wrong. Please try again.",
-            })
-        } finally {
-            setIsSubmitting(false)
-        }
+      if (response.ok) {
+        toast.success("Message sent!", { description: "We'll get back to you as soon as possible." })
+        form.reset()
+      } else {
+        toast.error("Something went wrong", { description: "Please try again in a moment." })
+      }
+    } catch {
+      toast.error("Something went wrong", { description: "Please check your connection and try again." })
+    } finally {
+      setIsSubmitting(false)
     }
+  }
 
-    return (
-        <main className="relative min-h-screen bg-background">
-            {/* Hero Section */}
-            <section className="relative w-full overflow-hidden">
-                <HeroHighlight containerClassName="py-20 lg:py-32">
-                    <div className="relative z-10 max-w-4xl mx-auto px-6 w-full text-center">
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.8 }}
-                            className="space-y-6 flex flex-col items-center"
-                        >
-                            <div className="inline-flex items-center gap-2 bg-green-50 text-green-700 border border-green-200 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase">
-                                <span className="relative flex h-2 w-2">
-                                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75" />
-                                    <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500" />
-                                </span>
-                                Contact Us
-                            </div>
+  return (
+    <div className="relative bg-white">
+      <PageHero
+        eyebrow="Contact us"
+        title={
+          <>
+            We&apos;d love to <br className="hidden sm:block" />
+            <span className="text-brand-gradient">hear from you.</span>
+          </>
+        }
+        description="Whether you have a question about features, pricing, or anything else, our team is ready to answer all your questions."
+        className="pb-12 md:pb-16"
+      />
 
-                            <h1 className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-[1.1]">
-                                We&apos;d love to <br className="hidden md:block" />
-                                <Highlight className="text-black inline-block mt-2">Hear From You</Highlight>
-                            </h1>
+      <section className="relative bg-[#F7F9FC] px-4 pb-28 md:px-6 md:pb-36">
+        <div className="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          {/* Contact methods */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: EASE, delay: 0.3 }}
+            className="flex flex-col gap-4"
+          >
+            <div className="rounded-3xl bg-[#07122A] p-8 text-white">
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">Get in touch</h2>
+              <p className="mt-2 text-[15px] leading-relaxed text-white/60">
+                Fill out the form and our team will get back to you within 24 hours.
+              </p>
+              <div className="mt-6 flex items-center gap-2 text-sm text-white/70">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#7CC242] opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#7CC242]" />
+                </span>
+                Typically replies within a day
+              </div>
+            </div>
 
-                            <p className="text-lg md:text-xl text-slate-700 font-medium tracking-tight max-w-2xl mx-auto leading-relaxed mt-4">
-                                Whether you have a question about features, pricing, or anything else, our team is ready to answer all your questions.
-                            </p>
-                        </motion.div>
-                    </div>
-                </HeroHighlight>
-            </section>
+            {contactMethods.map(({ title, description, details, href, icon: Icon }) => (
+              <a
+                key={title}
+                href={href}
+                target={href.startsWith("http") ? "_blank" : undefined}
+                rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+                className="group flex items-start gap-4 rounded-3xl border border-slate-200/80 bg-white p-6 transition-all duration-300 hover:border-[#0496FD]/30 hover:shadow-[0_20px_40px_-24px_rgba(11,46,107,0.3)]"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F2F7FF] text-[#0496FD] transition-colors group-hover:bg-[#0A1630] group-hover:text-[#7CC242]">
+                  <Icon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="font-display block text-lg font-semibold tracking-[-0.01em] text-[#0A1630]">
+                    {title}
+                  </span>
+                  <span className="mt-0.5 block text-sm text-slate-500">{description}</span>
+                  <span className="mt-2 block break-words text-[15px] font-medium text-[#0B2E6B]">{details}</span>
+                </span>
+                <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-300 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#0A1630]" />
+              </a>
+            ))}
+          </motion.div>
 
-            {/* Contact Form & Info Section */}
-            <section className="py-24 bg-white border-t border-slate-200 relative">
-                <div className="max-w-7xl mx-auto px-6 relative z-10">
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
+          {/* Form */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: EASE, delay: 0.4 }}
+            className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_30px_80px_-40px_rgba(11,46,107,0.35)] md:p-10"
+          >
+            <h2 className="font-display text-2xl font-semibold tracking-[-0.02em] text-[#0A1630]">Send us a message</h2>
+            <p className="mt-1 text-[15px] text-slate-500">All fields are required.</p>
 
-                        {/* Left Column: Contact Methods */}
-                        <motion.div
-                            initial={{ opacity: 0, x: -30 }}
-                            whileInView={{ opacity: 1, x: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.8 }}
-                            className="space-y-8"
-                        >
-                            <div className="space-y-4">
-                                <h2 className="text-3xl font-bold text-slate-900">Get in touch</h2>
-                                <p className="text-lg text-slate-600">
-                                    Fill out the form and our team will get back to you within 24 hours.
-                                </p>
-                            </div>
-
-                            <div className="grid gap-6">
-                                {contactMethods.map((method, idx) => (
-                                    <div
-                                        key={idx}
-                                        className="flex items-start gap-4 p-6 rounded-2xl bg-slate-50 border border-slate-100 hover:border-green-200 hover:bg-green-50/50 transition-all duration-300"
-                                    >
-                                        <div className="p-3 bg-white rounded-xl text-green-600 shadow-sm border border-slate-100 flex-shrink-0">
-                                            {method.icon}
-                                        </div>
-                                        <div>
-                                            <h3 className="text-lg font-bold text-slate-900 mb-1">{method.title}</h3>
-                                            <p className="text-slate-600 mb-2">{method.description}</p>
-                                            <p className="font-semibold text-green-700">{method.details}</p>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </motion.div>
-
-                        {/* Right Column: Contact Form */}
-                        <motion.div
-                            initial={{ opacity: 0, x: 30 }}
-                            whileInView={{ opacity: 1, x: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ duration: 0.8, delay: 0.2 }}
-                            className="bg-white rounded-3xl p-8 border border-slate-200 shadow-xl shadow-slate-200/50"
-                        >
-                            <form className="space-y-6" onSubmit={handleSubmit}>
-                                <input type="hidden" name="_captcha" value="false" />
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                    <div className="space-y-2">
-                                        <Label htmlFor="first-name" className="text-slate-700 font-medium">First name</Label>
-                                        <Input id="first-name" name="First Name" placeholder="John" className="bg-slate-50/50 h-12" required />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <Label htmlFor="last-name" className="text-slate-700 font-medium">Last name</Label>
-                                        <Input id="last-name" name="Last Name" placeholder="Doe" className="bg-slate-50/50 h-12" required />
-                                    </div>
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="email" className="text-slate-700 font-medium">Email address</Label>
-                                    <Input id="email" name="email" type="email" placeholder="john@example.com" className="bg-slate-50/50 h-12" required />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="subject" className="text-slate-700 font-medium">Subject</Label>
-                                    <Input id="subject" name="_subject" placeholder="How can we help?" className="bg-slate-50/50 h-12" required />
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="message" className="text-slate-700 font-medium">Message</Label>
-                                    <Textarea
-                                        id="message"
-                                        name="message"
-                                        placeholder="Tell us a little about your project..."
-                                        className="min-h-[150px] bg-slate-50/50 resize-y"
-                                        required
-                                    />
-                                </div>
-
-                                <div className="pt-4">
-                                    <HoverBorderGradient
-                                        containerClassName="rounded-full w-full"
-                                        as="button"
-                                        className={`bg-green-600 text-white w-full flex justify-center items-center gap-2 font-bold px-8 py-4 text-sm shadow-xl shadow-green-900/20 ${isSubmitting ? "opacity-50 pointer-events-none" : ""}`}
-                                    >
-                                        <span>{isSubmitting ? "Sending..." : "Send Message"}</span>
-                                        <svg className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                                        </svg>
-                                    </HoverBorderGradient>
-                                </div>
-                            </form>
-                        </motion.div>
-
-                    </div>
+            <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+              <input type="hidden" name="_captcha" value="false" />
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="first-name" className="text-sm font-medium text-slate-700">
+                    First name
+                  </Label>
+                  <Input id="first-name" name="First Name" placeholder="John" autoComplete="given-name" className={fieldClass} required />
                 </div>
-            </section>
-        </main>
-    )
+                <div className="space-y-2">
+                  <Label htmlFor="last-name" className="text-sm font-medium text-slate-700">
+                    Last name
+                  </Label>
+                  <Input id="last-name" name="Last Name" placeholder="Doe" autoComplete="family-name" className={fieldClass} required />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-sm font-medium text-slate-700">
+                  Email address
+                </Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="john@example.com"
+                  autoComplete="email"
+                  className={fieldClass}
+                  required
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="subject" className="text-sm font-medium text-slate-700">
+                  Subject
+                </Label>
+                <Input id="subject" name="_subject" placeholder="How can we help?" className={fieldClass} required />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="message" className="text-sm font-medium text-slate-700">
+                  Message
+                </Label>
+                <Textarea
+                  id="message"
+                  name="message"
+                  placeholder="Tell us a little about your hospital and what you're looking for…"
+                  className={`${fieldClass} h-auto min-h-[160px] resize-y py-3`}
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="group mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0A1630] px-6 py-4 text-[15px] font-medium text-white shadow-[0_12px_32px_-10px_rgba(10,22,48,0.7)] transition-all hover:bg-[#0B2E6B] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Sending…
+                  </>
+                ) : (
+                  <>
+                    Send message
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </>
+                )}
+              </button>
+            </form>
+          </motion.div>
+        </div>
+      </section>
+    </div>
+  )
 }

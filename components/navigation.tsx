@@ -1,213 +1,167 @@
 "use client"
 
-import { useState, useEffect } from "react"
-import { motion, AnimatePresence, Variants } from "framer-motion"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
+import { AnimatePresence, motion } from "framer-motion"
 import Link from "next/link"
-import { Menu, X } from "lucide-react"
 import Image from "next/image"
+import { usePathname } from "next/navigation"
+import { ArrowUpRight, Menu, X } from "lucide-react"
 import Logo from "../public/logo.png"
+import { cn } from "@/lib/utils"
 
-const MotionLink = motion.create(Link)
-const linkVariants: Variants = {
-  hidden: { opacity: 0, y: -10 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: i * 0.1,
-      duration: 0.4,
-      ease: [0.25, 0.4, 0.25, 1],
-    },
-  }),
-}
+const navLinks = [
+  { label: "Home", href: "/" },
+  { label: "Solutions", href: "/solutions" },
+  { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
+]
 
-const mobileMenuVariants: Variants = {
-  hidden: { opacity: 0, height: 0 },
-  visible: {
-    opacity: 1,
-    height: "auto",
-    transition: {
-      duration: 0.3,
-      ease: [0.25, 0.4, 0.25, 1],
-    },
-  },
-  exit: {
-    opacity: 0,
-    height: 0,
-    transition: {
-      duration: 0.2,
-      ease: [0.25, 0.4, 0.25, 1],
-    },
-  },
-}
+const LOGIN_URL = "https://alivepost.com/login"
 
 export function Navigation() {
+  const pathname = usePathname()
   const [scrolled, setScrolled] = useState(false)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50)
-    }
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
-  const navLinks = [
-    { label: "Home", href: "/" },
-    { label: "Solutions", href: "/solutions" },
-    { label: "About", href: "/about" },
-    { label: "Contact", href: "/contact" },
-  ]
+  useEffect(() => setOpen(false), [pathname])
+
+  // Active-tab indicator: measured from the links and animated horizontally only,
+  // so page scroll jumps during route changes can't throw it around.
+  const activeIndex = navLinks.findIndex((item) =>
+    item.href === "/" ? pathname === "/" : pathname.startsWith(item.href)
+  )
+  const linkRefs = useRef<(HTMLAnchorElement | null)[]>([])
+  const [pill, setPill] = useState<{ x: number; width: number } | null>(null)
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = linkRefs.current[activeIndex]
+      setPill(el ? { x: el.offsetLeft, width: el.offsetWidth } : null)
+    }
+    measure()
+    document.fonts?.ready.then(measure)
+    window.addEventListener("resize", measure)
+    return () => window.removeEventListener("resize", measure)
+  }, [activeIndex])
 
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ type: "spring", stiffness: 100, damping: 20 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "bg-white/90 dark:bg-[#121212]/80 backdrop-blur-2xl saturate-150 border-b border-slate-200 dark:border-white/10 shadow-sm" : "bg-transparent"
-        }`}
-    >
-      <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2">
-
-          <Image src={Logo} alt="Alivepost" priority className="h-12 w-auto" />
-
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 md:px-6 md:pt-4">
+      <motion.nav
+        initial={{ y: -24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className={cn(
+          "mx-auto flex max-w-6xl items-center justify-between rounded-2xl border px-3 py-2 transition-all duration-500 md:px-4",
+          scrolled || open
+            ? "border-slate-200/70 bg-white/75 shadow-[0_8px_32px_-12px_rgba(11,46,107,0.18)] backdrop-blur-xl backdrop-saturate-150"
+            : "border-transparent bg-transparent"
+        )}
+      >
+        <Link href="/" className="flex shrink-0 items-center" aria-label="Alivepost home">
+          <Image src={Logo} alt="Alivepost" priority className="h-10 w-auto md:h-11" />
         </Link>
 
-        <div className="hidden lg:flex items-center gap-8">
-          {navLinks.map((item, i) => (
-            <MotionLink
-              key={item.label}
-              href={item.href}
-              className={`text-sm font-medium tracking-wide transition-colors relative ${scrolled ? "text-slate-900 hover:text-green-600 dark:text-white/80 dark:hover:text-[#AFFF00]" : "text-[#121212]/80 hover:text-[#121212]"
-                }`}
-              custom={i}
-              initial="hidden"
-              animate="visible"
-              variants={linkVariants}
-            >
-              {item.label}
-            </MotionLink>
-          ))}
-        </div>
+        <ul className="relative hidden items-center gap-1 rounded-full border border-slate-200/70 bg-white/60 p-1 backdrop-blur lg:flex">
+          {pill && (
+            <motion.span
+              aria-hidden
+              className="absolute bottom-1 left-0 top-1 rounded-full bg-[#0A1630]"
+              initial={false}
+              animate={{ x: pill.x, width: pill.width }}
+              transition={{ type: "spring", stiffness: 420, damping: 36 }}
+            />
+          )}
+          {navLinks.map((item, i) => {
+            const active = i === activeIndex
+            return (
+              <li key={item.href}>
+                <Link
+                  ref={(el) => {
+                    linkRefs.current[i] = el
+                  }}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative z-10 block rounded-full px-4 py-1.5 text-sm font-medium transition-colors duration-300",
+                    active ? "text-white" : "text-slate-600 hover:text-[#0A1630]"
+                  )}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
 
-        <div className="hidden lg:flex items-center gap-3">
-          <MotionLink
-            href="https://alivepost.com/login"
-            className="border border-green-600 text-green-700 dark:text-green-400 px-5 py-2.5 rounded-full font-bold text-sm tracking-wide transition-colors hover:bg-green-50 dark:hover:bg-green-950/40"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            transition={{ type: "spring", stiffness: 400, damping: 17 }}
+        <div className="hidden items-center gap-2 lg:flex">
+          <a
+            href={LOGIN_URL}
+            className="rounded-full px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-[#0A1630]"
           >
-            Hospital Login
-          </MotionLink>
-          <Link href="/contact">
-            <motion.button
-              className="bg-green-600 text-white px-6 py-2.5 rounded-full font-bold text-sm tracking-wide relative overflow-hidden"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              transition={{ type: "spring", stiffness: 400, damping: 17 }}
-            >
-              <motion.div
-                className="absolute inset-0 bg-white/30"
-                animate={{
-                  boxShadow: [
-                    "0 0 20px rgba(22,163,74,0.3)",
-                    "0 0 40px rgba(22,163,74,0.6)",
-                    "0 0 20px rgba(22,163,74,0.3)",
-                  ],
-                }}
-                transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY, ease: "easeInOut" }}
-              />
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full"
-                animate={{ x: ["-100%", "200%"] }}
-                transition={{ duration: 2, repeat: Number.POSITIVE_INFINITY, repeatDelay: 3 }}
-              />
-              <span className="relative z-10">Book a Demo</span>
-            </motion.button>
+            Hospital login
+          </a>
+          <Link
+            href="/contact"
+            className="group inline-flex items-center gap-1.5 rounded-full bg-[#0A1630] py-2 pl-4 pr-3 text-sm font-medium text-white shadow-[0_6px_20px_-6px_rgba(10,22,48,0.6)] transition-all hover:bg-[#0B2E6B]"
+          >
+            Book a demo
+            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
         </div>
 
-        <motion.button
-          className="lg:hidden p-2"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          whileTap={{ scale: 0.9 }}
+        <button
+          type="button"
+          className="rounded-xl p-2 text-[#0A1630] hover:bg-slate-100 lg:hidden"
+          onClick={() => setOpen((v) => !v)}
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
         >
-          <AnimatePresence mode="wait">
-            {mobileMenuOpen ? (
-              <motion.div
-                key="close"
-                initial={{ rotate: -90, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: 90, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                <X className={scrolled ? "text-slate-900 dark:text-white" : "text-[#121212]"} />
-              </motion.div>
-            ) : (
-              <motion.div
-                key="menu"
-                initial={{ rotate: 90, opacity: 0 }}
-                animate={{ rotate: 0, opacity: 1 }}
-                exit={{ rotate: -90, opacity: 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                <Menu className={scrolled ? "text-slate-900 dark:text-white" : "text-[#121212]"} />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.button>
-      </div>
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      </motion.nav>
 
       <AnimatePresence>
-        {mobileMenuOpen && (
+        {open && (
           <motion.div
-            variants={mobileMenuVariants}
-            initial="hidden"
-            animate="visible"
-            exit="exit"
-            className="lg:hidden bg-white/95 dark:bg-[#121212]/95 backdrop-blur-2xl saturate-150 border-t border-slate-200 dark:border-white/10 overflow-hidden shadow-lg"
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.2 }}
+            className="mx-auto mt-2 max-w-6xl rounded-2xl border border-slate-200/70 bg-white/90 p-3 shadow-xl backdrop-blur-xl lg:hidden"
           >
-            <div className="px-6 py-4 space-y-4">
-              {navLinks.map((item, i) => (
-                <MotionLink
-                  key={item.label}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block w-full text-left text-slate-900 hover:text-green-600 dark:text-white/80 dark:hover:text-[#AFFF00] text-lg font-medium py-2"
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.1 }}
-                >
-                  {item.label}
-                </MotionLink>
-              ))}
-              <MotionLink
-                href="https://alivepost.com/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block w-full border border-green-600 text-green-700 dark:text-green-400 px-6 py-3 rounded-full font-bold text-sm tracking-wide text-center"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
+            {navLinks.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="block rounded-xl px-4 py-3 text-base font-medium text-[#0A1630] hover:bg-slate-100"
               >
-                Hospital Login
-              </MotionLink>
-              <Link href="/contact">
-                <motion.button
-                  className="w-full bg-green-600 text-white px-6 py-3 rounded-full font-bold text-sm tracking-wide mt-4"
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 }}
-                >
-                  Book a Demo
-                </motion.button>
+                {item.label}
+              </Link>
+            ))}
+            <div className="mt-2 grid grid-cols-2 gap-2 border-t border-slate-200 pt-3">
+              <a
+                href={LOGIN_URL}
+                className="rounded-xl border border-slate-200 px-4 py-3 text-center text-sm font-medium text-[#0A1630]"
+              >
+                Hospital login
+              </a>
+              <Link
+                href="/contact"
+                className="rounded-xl bg-[#0A1630] px-4 py-3 text-center text-sm font-medium text-white"
+              >
+                Book a demo
               </Link>
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </motion.nav>
+    </header>
   )
 }

@@ -1,166 +1,181 @@
 "use client"
 
-import { motion } from "framer-motion"
 import { useRef } from "react"
 import Image from "next/image"
-import { HoverBorderGradient } from "./ui/hover-border-gradient"
-import { HeroHighlight, Highlight } from "./ui/hero-highlight"
 import Link from "next/link"
+import { motion, useScroll, useTransform } from "framer-motion"
+import { Activity, AlertTriangle, ArrowRight, Check, Pill } from "lucide-react"
+import { EASE, Eyebrow, PulseLine } from "./landing/primitives"
 
-const fadeUpVariants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: {
-      delay: i * 0.1,
-      duration: 0.8,
-      ease: [0.25, 0.4, 0.25, 1] as const,
-    },
-  }),
-}
-
-const slideInLeftVariants = {
-  hidden: { opacity: 0, x: -30 },
-  visible: (i: number) => ({
-    opacity: 1,
-    x: 0,
-    transition: {
-      delay: i * 0.1,
-      duration: 0.8,
-      ease: [0.25, 0.4, 0.25, 1] as const,
-    },
-  }),
-}
+const rise = (delay: number) => ({
+  initial: { opacity: 0, y: 24, filter: "blur(8px)" },
+  animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+  transition: { duration: 0.9, ease: EASE, delay },
+})
 
 export function HeroSection() {
-  const ref = useRef(null)
+  const frameRef = useRef<HTMLDivElement>(null)
+  const { scrollYProgress } = useScroll({ target: frameRef, offset: ["start end", "center center"] })
+  const rotateX = useTransform(scrollYProgress, [0, 1], [22, 0])
+  const scale = useTransform(scrollYProgress, [0, 1], [0.92, 1])
 
   return (
-    <section id="hero" ref={ref} className="relative w-full border-b border-slate-200 overflow-hidden">
-      <HeroHighlight containerClassName="py-20 lg:py-32">
-        <div className="relative z-10 max-w-7xl mx-auto px-6 w-full">
-          <div className="grid lg:grid-cols-2 gap-12 lg:gap-8 items-center">
+    <section id="hero" className="relative isolate overflow-hidden bg-[#F7F9FC] pt-32 md:pt-40">
+      {/* Background: aurora + dot grid */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="animate-aurora absolute -left-[10%] -top-[20%] h-[640px] w-[640px] rounded-full bg-[#0496FD]/20 blur-[120px]" />
+        <div
+          className="animate-aurora absolute -right-[10%] top-[5%] h-[560px] w-[560px] rounded-full bg-[#7CC242]/20 blur-[120px]"
+          style={{ animationDelay: "-6s" }}
+        />
+        <div className="bg-dot-grid absolute inset-0 [mask-image:radial-gradient(ellipse_70%_55%_at_50%_30%,black,transparent)]" />
+      </div>
 
-            {/* Left Column: Copy & CTA */}
-            <motion.div className="space-y-8 flex flex-col items-start text-left max-w-2xl">
-              <motion.div
-                variants={slideInLeftVariants}
-                initial="hidden"
-                animate="visible"
-                custom={0}
-                className="inline-flex items-center gap-2 bg-green-50 text-green-700 border border-green-200 px-3 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase"
-              >
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+      <div className="mx-auto max-w-6xl px-6 text-center">
+        <motion.div {...rise(0)} className="flex justify-center">
+          <Eyebrow>Post-discharge care system</Eyebrow>
+        </motion.div>
+
+        <motion.h1
+          {...rise(0.08)}
+          className="font-display mx-auto mt-7 max-w-4xl text-[44px] font-semibold leading-[0.98] tracking-[-0.045em] text-[#0A1630] sm:text-6xl md:text-7xl lg:text-[88px]"
+        >
+          Extending care <br className="hidden sm:block" />
+          <span className="text-brand-gradient">beyond discharge.</span>
+        </motion.h1>
+
+        <motion.p
+          {...rise(0.16)}
+          className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-slate-600 md:text-xl"
+        >
+          A 360° digital recovery ecosystem. Reduce readmissions, unlock new revenue streams, and ensure every
+          patient is monitored exactly according to clinical protocols.
+        </motion.p>
+
+        <motion.div {...rise(0.24)} className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Link
+            href="/contact"
+            className="group inline-flex items-center gap-2 rounded-full bg-[#0A1630] py-3.5 pl-6 pr-5 text-[15px] font-medium text-white shadow-[0_12px_32px_-10px_rgba(10,22,48,0.7)] transition-all hover:bg-[#0B2E6B]"
+          >
+            Book a demo
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 transition-transform group-hover:translate-x-0.5">
+              <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </Link>
+          <Link
+            href="/solutions"
+            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/70 px-6 py-3.5 text-[15px] font-medium text-[#0A1630] backdrop-blur transition-colors hover:border-slate-300 hover:bg-white"
+          >
+            Explore the platform
+          </Link>
+        </motion.div>
+
+        <motion.ul
+          {...rise(0.32)}
+          className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm text-slate-600"
+        >
+          {["AI risk scoring", "Zero upfront cost", "Clinical protocol-driven"].map((b) => (
+            <li key={b} className="flex items-center gap-2">
+              <Check className="h-4 w-4 text-[#7CC242]" strokeWidth={3} />
+              {b}
+            </li>
+          ))}
+        </motion.ul>
+      </div>
+
+      {/* Heartbeat across the page */}
+      <div aria-hidden className="pointer-events-none mt-10 h-20 w-full md:h-24">
+        <PulseLine className="h-full w-full" strokeWidth={2.5} />
+      </div>
+
+      {/* Product frame */}
+      <div className="relative mx-auto -mt-6 max-w-6xl px-4 pb-24 md:px-6 [perspective:1600px]">
+        <motion.div
+          ref={frameRef}
+          style={{ rotateX, scale, transformOrigin: "50% 0%" }}
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, ease: EASE, delay: 0.4 }}
+          className="relative"
+        >
+          <div className="rounded-[28px] border border-white/60 bg-white/40 p-2 shadow-[0_40px_120px_-30px_rgba(11,46,107,0.35)] backdrop-blur-xl md:p-3">
+            <div className="overflow-hidden rounded-[20px] border border-slate-200 bg-white">
+              <div className="flex h-10 items-center gap-2 border-b border-slate-100 bg-slate-50/80 px-4">
+                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                <span className="h-2.5 w-2.5 rounded-full bg-slate-300" />
+                <span className="mx-auto hidden rounded-md bg-white px-16 py-1 text-[11px] text-slate-400 ring-1 ring-slate-200 sm:block">
+                  app.alivepost.com/dashboard
                 </span>
-                POST-DISCHARGE CARE SYSTEM
-              </motion.div>
-
-              <div className="space-y-4">
-                <motion.h1
-                  variants={slideInLeftVariants}
-                  initial="hidden"
-                  animate="visible"
-                  custom={1}
-                  className="text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-[1.1]"
-                >
-                  Extending Care <br className="hidden md:block" />
-                  <Highlight className="text-black inline-block mt-2">Beyond Discharge</Highlight>
-                </motion.h1>
-                <motion.p
-                  variants={slideInLeftVariants}
-                  initial="hidden"
-                  animate="visible"
-                  custom={2}
-                  className="text-lg text-slate-600 tracking-tight max-w-xl leading-relaxed"
-                >
-                  A 360° digital recovery ecosystem. Reduce readmissions, unlock new revenue streams, and ensure every patient is monitored exactly according to clinical protocols.
-                </motion.p>
               </div>
-              <motion.div
-                variants={slideInLeftVariants}
-                initial="hidden"
-                animate="visible"
-                custom={3}
-                className="flex flex-wrap gap-4 items-center pt-2"
-              >
-                <Link href="/contact">
-                  <HoverBorderGradient
-                    containerClassName="rounded-lg"
-                    as="button"
-                    className="bg-green-600 text-white flex items-center gap-2 font-bold px-6 py-3 text-sm"
-                  >
-                    <span>Book a Demo</span>
-                    <svg
-                      className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                    </svg>
-                  </HoverBorderGradient>
-                </Link>
-
-                <Link href="/about">
-                  <button className="text-slate-600 hover:text-slate-900 hover:bg-slate-100 px-6 py-3 rounded-lg font-semibold text-sm tracking-wide transition-colors">
-                    Explore Platform
-                  </button>
-                </Link>
-              </motion.div>
-
-              <motion.div
-                variants={slideInLeftVariants}
-                initial="hidden"
-                animate="visible"
-                custom={4}
-                className="flex flex-wrap gap-x-6 gap-y-3 pt-6 border-t border-slate-200/60 w-full"
-              >
-                {["AI Risk Scoring", "Zero Upfront Cost", "Clinical Protocol"].map((benefit, i) => (
-                  <div key={benefit} className="flex items-center gap-2 text-sm font-medium text-slate-600">
-                    <div className="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center text-green-600 flex-shrink-0">
-                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                    </div>
-                    {benefit}
-                  </div>
-                ))}
-              </motion.div>
-            </motion.div>
-
-            {/* Right Column: Visual Anchor */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              className="relative w-full h-full flex items-center justify-center lg:justify-end"
-            >
-              {/* Decorative background elements behind image */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[120%] h-[120%] bg-gradient-to-tr from-green-50 to-white rounded-full blur-3xl -z-10" />
-
-              <div className="relative rounded-2xl overflow-hidden border border-slate-200/60 shadow-2xl shadow-green-900/5 bg-white">
-                {/* Simulated Safari/Mac Window Header for extra professionalism */}
-                <div className="h-8 bg-slate-100 border-b border-slate-200 flex items-center px-4 gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-rose-400" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-                </div>
-
-                <Image
-                  src="/healthdashboard.png"
-                  alt="Post-Discharge Care System Dashboard"
-                  width={800}
-                  height={600}
-                  className="w-full h-auto object-cover"
-                  priority
-                />
-              </div>
-            </motion.div>
-
+              <Image
+                src="/healthdashboard.png"
+                alt="Alivepost care-team dashboard"
+                width={1920}
+                height={1080}
+                priority
+                className="h-auto w-full"
+              />
+            </div>
           </div>
-        </div>
-      </HeroHighlight>
+
+          {/* Floating live cards (illustrative UI) */}
+          <FloatingCard className="-left-4 top-[18%] hidden md:flex lg:-left-12" delay={1.1}>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-rose-50 text-rose-500">
+              <AlertTriangle className="h-4 w-4" />
+            </span>
+            <div className="text-left">
+              <p className="text-[13px] font-semibold text-[#0A1630]">Risk alert raised</p>
+              <p className="text-xs text-slate-500">Day 4 · breathlessness reported</p>
+            </div>
+          </FloatingCard>
+
+          <FloatingCard className="-right-4 top-[42%] hidden md:flex lg:-right-12" delay={1.3}>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#7CC242]/15 text-[#4E8F1C]">
+              <Pill className="h-4 w-4" />
+            </span>
+            <div className="text-left">
+              <p className="text-[13px] font-semibold text-[#0A1630]">Refill delivered</p>
+              <p className="text-xs text-slate-500">Doorstep · on schedule</p>
+            </div>
+          </FloatingCard>
+
+          <FloatingCard className="bottom-[8%] left-[12%] hidden lg:flex" delay={1.5}>
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#0496FD]/10 text-[#0496FD]">
+              <Activity className="h-4 w-4" />
+            </span>
+            <div className="text-left">
+              <p className="text-[13px] font-semibold text-[#0A1630]">Daily check-in complete</p>
+              <p className="text-xs text-slate-500">AI call · vitals logged</p>
+            </div>
+          </FloatingCard>
+        </motion.div>
+      </div>
     </section>
+  )
+}
+
+function FloatingCard({
+  children,
+  className,
+  delay,
+}: {
+  children: React.ReactNode
+  className?: string
+  delay: number
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16, scale: 0.95 }}
+      animate={{ opacity: 1, y: [0, -8, 0], scale: 1 }}
+      transition={{
+        opacity: { duration: 0.6, delay },
+        scale: { duration: 0.6, delay },
+        y: { duration: 6, repeat: Infinity, ease: "easeInOut", delay },
+      }}
+      className={`absolute z-10 items-center gap-3 rounded-2xl border border-white/70 bg-white/85 py-3 pl-3 pr-5 shadow-[0_20px_50px_-20px_rgba(11,46,107,0.35)] backdrop-blur-xl ${className}`}
+    >
+      {children}
+    </motion.div>
   )
 }

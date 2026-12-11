@@ -498,6 +498,28 @@ export default function PatientsPage() {
     }
   }
 
+  // ── Download / print the summary report ──────────────────
+  // The report module (and react-dom/server for the narrative) loads lazily.
+  const [summaryPrinting, setSummaryPrinting] = useState(false)
+  async function handleDownloadSummary() {
+    if (!summaryData || !patient) return
+    setSummaryPrinting(true)
+    try {
+      const { downloadPatientSummary } = await import("@/lib/patient-summary-report")
+      if (!downloadPatientSummary(summaryData, patient, hospitalMeQuery.data?.data)) {
+        toast.error("Couldn't open the summary report", {
+          description: "Allow pop-ups for this site, then try again.",
+        })
+      }
+    } catch (error) {
+      toast.error("Couldn't build the summary report", {
+        description: error instanceof Error ? error.message : undefined,
+      })
+    } finally {
+      setSummaryPrinting(false)
+    }
+  }
+
   // ── Summary Mutation ─────────────────────────────────────
   const summaryMutation = useMutation({
     mutationFn: (patientId: number) => getPatientSummary(patientId),
@@ -791,13 +813,13 @@ export default function PatientsPage() {
 
             {/* Summary Dialog */}
             <Dialog open={summaryDialogOpen} onOpenChange={setSummaryDialogOpen}>
-              <DialogContent className="max-h-[85vh] overflow-y-auto rounded-2xl sm:max-w-3xl">
+              <DialogContent className="max-h-[88vh] overflow-y-auto rounded-2xl sm:max-w-4xl">
                 <DialogIconHeader
                   icon={Sparkles}
                   title={<>Patient summary · {patient.name}</>}
                   description="Auto-generated comprehensive patient profile"
                 />
-                {summaryData && <PatientSummaryView summary={summaryData} />}
+                {summaryData && <PatientSummaryView summary={summaryData} patient={patient} />}
                 <DialogFooter>
                   <Button
                     type="button"
@@ -809,6 +831,15 @@ export default function PatientsPage() {
                     }}
                   >
                     <Copy className="h-4 w-4" /> Copy to Clipboard
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="gap-1.5"
+                    onClick={handleDownloadSummary}
+                    disabled={!summaryData || summaryPrinting}
+                  >
+                    <Download className="h-4 w-4" /> {summaryPrinting ? "Preparing..." : "Download / Print"}
                   </Button>
                   <Button type="button" variant="default" onClick={() => setSummaryDialogOpen(false)}>
                     Close

@@ -1,10 +1,11 @@
 "use client"
 
 import ReactMarkdown from "react-markdown"
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts"
+import { CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts"
 import {
     ShieldAlert, AlertCircle, Shield, CheckCircle2, HelpCircle,
     TrendingDown, TrendingUp, Minus, Activity, ArrowUpCircle, AlertTriangle, CircleDot,
+    CalendarRange, BarChart3, FileText, ListChecks,
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -13,10 +14,11 @@ import {
     ChartLegend, ChartLegendContent, type ChartConfig,
 } from "@/components/ui/chart"
 import type { PatientSummary, PatientStatus, PatientTrend } from "@/lib/api"
-import { CHART_AXIS_TICK, CHART_GRID_STROKE, CHART_SERIES } from "@/components/dashboard/kit"
+import { CHART_AXIS_TICK, CHART_GRID_STROKE } from "@/components/dashboard/kit"
+import { computeSummaryMetrics, formatDelta, formatPct, type SummaryMetrics } from "@/lib/patient-summary-metrics"
 
 // ── Status / trend visual config ─────────────────────────────────
-const STATUS_CONFIG: Record<PatientStatus, {
+export const STATUS_CONFIG: Record<PatientStatus, {
     label: string; banner: string; chip: string; icon: React.ElementType
 }> = {
     CRITICAL: { label: "Critical", banner: "border-red-200 bg-red-50/70", chip: "bg-white text-red-700 ring-red-200", icon: ShieldAlert },
@@ -39,8 +41,6 @@ const PRIORITY_CONFIG: Record<string, { className: string; icon: React.ElementTy
     ROUTINE: { className: "bg-secondary text-slate-600 ring-slate-200", icon: CircleDot },
 }
 
-const PALETTE = CHART_SERIES
-
 const markdownComponents = {
     h1: ({ node, ...props }: any) => <h1 className="font-display text-xl font-semibold tracking-[-0.02em] text-foreground mt-6 mb-3 first:mt-0" {...props} />,
     h2: ({ node, ...props }: any) => <h2 className="font-display text-base font-semibold text-foreground mt-5 mb-2" {...props} />,
@@ -56,36 +56,227 @@ const markdownComponents = {
     code: ({ node, ...props }: any) => <code className="bg-brand-mist px-1.5 py-0.5 rounded text-xs font-mono" {...props} />,
 }
 
-export function PatientSummaryView({ summary }: { summary: PatientSummary }) {
+const shortDate = (t: number | string) =>
+    new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+const longDate = (t: number | string) =>
+    new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+
+function Panel({ icon: Icon, title, aside, children }: {
+    icon: React.ElementType; title: string; aside?: React.ReactNode; children: React.ReactNode
+}) {
+    return (
+        <div className="rounded-2xl border border-border bg-card p-4 md:p-5">
+            <div className="mb-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <Icon className="h-4 w-4 text-brand-blue" />
+                    {title}
+                </div>
+                {aside}
+            </div>
+            {children}
+        </div>
+    )
+}
+
+function StatTile({ label, value, hint }: { label: string; value: React.ReactNode; hint?: React.ReactNode }) {
+    return (
+        <div className="rounded-xl border border-border bg-card px-3.5 py-3">
+            <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
+            <div className="mt-1 font-display text-2xl font-semibold tabular-nums text-foreground">{value}</div>
+            {hint && <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div>}
+        </div>
+    )
+}
+
+// ── Recovery trajectory: one line per condition on a shared time axis ──
+function TrajectoryChart({ m }: { m: SummaryMetrics }) {
+    const plotted = m.series.filter((s) => s.points.length > 0)
+    const rows = new Map<number, Record<string, number>>()
+    for (const s of plotted) {
+        for (const p of s.points) {
+            const row = rows.get(p.time) ?? { time: p.time }
+            row[s.key] = p.recovery
+            rows.set(p.time, row)
+        }
+    }
+    const data = Array.from(rows.values()).sort((a, b) => a.time - b.time)
+    const config = Object.fromEntries(plotted.map((s) => [s.key, { label: s.name, color: s.color }])) satisfies ChartConfig
+
+    if (m.readings < 2) {
+        return (
+            <p className="py-6 text-center text-sm text-muted-foreground">
+                {m.readings === 1
+                    ? "Only one recovery reading recorded — not enough to plot a trend."
+                    : "No recovery percentages recorded yet."}
+            </p>
+        )
+    }
+
+    return (
+        <ChartContainer config={config} className="aspect-auto h-[240px] w-full">
+            <LineChart data={data} margin={{ left: 4, right: 12, top: 8 }}>
+                <CartesianGrid vertical={false} stroke={CHART_GRID_STROKE} />
+                <XAxis
+                    dataKey="time"
+                    type="number"
+                    scale="time"
+                    domain={["dataMin", "dataMax"]}
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    minTickGap={28}
+                    tick={CHART_AXIS_TICK}
+                    tickFormatter={shortDate}
+                />
+                <YAxis
+                    domain={[0, 100]}
+                    ticks={[0, 25, 50, 75, 100]}
+                    tickLine={false}
+                    axisLine={false}
+                    tickMargin={8}
+                    width={40}
+                    tick={CHART_AXIS_TICK}
+                    tickFormatter={(v) => `${v}%`}
+                />
+                <ChartTooltip
+                    cursor={{ stroke: "#9aa5b5", strokeWidth: 1 }}
+                    content={
+                        <ChartTooltipContent
+                            labelFormatter={(_, payload) => longDate(payload?.[0]?.payload?.time)}
+                            formatter={(value, name) => (
+                                <div className="flex w-full items-center justify-between gap-3">
+                                    <span className="flex items-center gap-1.5 text-muted-foreground">
+                                        <span className="h-2 w-2 rounded-full" style={{ background: config[name as string]?.color }} />
+                                        {config[name as string]?.label}
+                                    </span>
+                                    <span className="font-mono font-medium tabular-nums text-foreground">{value}%</span>
+                                </div>
+                            )}
+                        />
+                    }
+                />
+                {plotted.map((s) => (
+                    <Line
+                        key={s.key}
+                        dataKey={s.key}
+                        type="monotone"
+                        stroke={`var(--color-${s.key})`}
+                        strokeWidth={2}
+                        dot={{ r: 4, strokeWidth: 2, stroke: "#fff", fill: `var(--color-${s.key})` }}
+                        activeDot={{ r: 5, strokeWidth: 2, stroke: "#fff" }}
+                        connectNulls
+                        isAnimationActive={false}
+                    />
+                ))}
+                {plotted.length > 1 && <ChartLegend content={<ChartLegendContent />} />}
+            </LineChart>
+        </ChartContainer>
+    )
+}
+
+// ── Latest recovery per condition: labelled horizontal bars on a 0–100 track ──
+function LatestRecoveryBars({ m }: { m: SummaryMetrics }) {
+    const rows = m.series.filter((s) => s.latest !== null)
+    if (rows.length === 0) {
+        return <p className="py-4 text-center text-sm text-muted-foreground">No recovery readings yet.</p>
+    }
+    return (
+        <ul className="space-y-3">
+            {rows.map((s) => (
+                <li key={s.key} title={`${s.name}: ${formatPct(s.latest)} (first ${formatPct(s.first)})`}>
+                    <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
+                        <span className="flex min-w-0 items-center gap-1.5 text-foreground">
+                            <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: s.color }} />
+                            <span className="truncate">{s.name}</span>
+                        </span>
+                        <span className="shrink-0 tabular-nums">
+                            <span className="font-semibold text-foreground">{formatPct(s.latest)}</span>
+                            {s.change !== null && (
+                                <span className="ml-2 text-xs text-muted-foreground">{formatDelta(s.change)}</span>
+                            )}
+                        </span>
+                    </div>
+                    <div className="relative h-2.5 w-full overflow-hidden rounded bg-slate-100">
+                        <div className="h-full rounded" style={{ width: `${s.latest}%`, background: s.color }} />
+                        {s.first !== null && s.change !== null && (
+                            <span
+                                className="absolute top-0 h-full w-[2px] bg-slate-700/60"
+                                style={{ left: `calc(${s.first}% - 1px)` }}
+                                aria-label={`First reading ${formatPct(s.first)}`}
+                            />
+                        )}
+                    </div>
+                </li>
+            ))}
+            <li className="flex items-center gap-1.5 pt-1 text-xs text-muted-foreground">
+                <span className="inline-block h-3 w-[2px] bg-slate-700/60" /> marks the first reading
+            </li>
+        </ul>
+    )
+}
+
+// ── Treatment timeline: one bar per condition from start to end (or today) ──
+function TreatmentTimeline({ m }: { m: SummaryMetrics }) {
+    if (!m.timeline.length || m.timelineStart === null || m.timelineEnd === null) {
+        return <p className="py-4 text-center text-sm text-muted-foreground">No conditions recorded under this hospital.</p>
+    }
+    const span = Math.max(1, m.timelineEnd - m.timelineStart)
+    const pos = (t: number) => ((t - m.timelineStart!) / span) * 100
+    const todayPos = pos(Math.min(m.today, m.timelineEnd))
+    return (
+        <div>
+            <div className="space-y-2.5">
+                {m.timeline.map((r) => {
+                    const left = pos(r.start)
+                    const width = Math.max(1.2, pos(r.end) - left)
+                    const status = STATUS_CONFIG[r.status as PatientStatus] ?? STATUS_CONFIG.UNKNOWN
+                    return (
+                        <div key={r.key} className="grid grid-cols-[minmax(0,9rem)_1fr] items-center gap-3">
+                            <div className="min-w-0">
+                                <div className="truncate text-sm text-foreground">{r.name}</div>
+                                <div className="text-[11px] text-muted-foreground">
+                                    {status.label} · {r.medicines} med{r.medicines === 1 ? "" : "s"} · {r.checkIns} check-in{r.checkIns === 1 ? "" : "s"}
+                                </div>
+                            </div>
+                            <div className="relative h-5 rounded bg-slate-50">
+                                <div
+                                    className={cn("absolute top-0.5 h-4 rounded", r.ongoing && "rounded-r-none")}
+                                    style={{
+                                        left: `${left}%`,
+                                        width: `${width}%`,
+                                        background: r.color,
+                                        backgroundImage: r.ongoing
+                                            ? "repeating-linear-gradient(45deg, rgba(255,255,255,.35) 0 3px, transparent 3px 7px)"
+                                            : undefined,
+                                    }}
+                                    title={`${r.name}: ${longDate(r.start)} – ${r.ongoing ? "ongoing" : longDate(r.end)}`}
+                                />
+                                <span className="absolute -top-0.5 h-6 w-px bg-slate-800/70" style={{ left: `${todayPos}%` }} />
+                            </div>
+                        </div>
+                    )
+                })}
+            </div>
+            <div className="mt-2 grid grid-cols-[minmax(0,9rem)_1fr] gap-3 text-[11px] text-muted-foreground">
+                <span />
+                <div className="flex justify-between">
+                    <span>{longDate(m.timelineStart)}</span>
+                    <span>Today</span>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+export function PatientSummaryView({ summary, patient }: { summary: PatientSummary; patient?: any }) {
     const status = STATUS_CONFIG[summary.status] ?? STATUS_CONFIG.UNKNOWN
     const trend = TREND_CONFIG[summary.trend] ?? TREND_CONFIG.INSUFFICIENT_DATA
     const StatusIcon = status.icon
     const TrendIcon = trend.icon
-
-    // ── Build one chart series per condition, pivoted by date ─────
-    const valid = summary.recoveryTrajectory.filter((p) => typeof p.recovery === "number")
-    const seriesNames = Array.from(new Set(valid.map((p) => p.condition || "Recovery")))
-    const series = seriesNames.map((name, i) => ({ name, key: `s${i}`, color: PALETTE[i % PALETTE.length] }))
-    const keyByName = new Map(series.map((s) => [s.name, s.key]))
-
-    const rowsByDate = new Map<string, Record<string, number | string>>()
-    for (const p of valid) {
-        const key = keyByName.get(p.condition || "Recovery")!
-        const row = rowsByDate.get(p.date) ?? { date: p.date }
-        row[key] = p.recovery as number
-        rowsByDate.set(p.date, row)
-    }
-    const chartData = Array.from(rowsByDate.values()).sort(
-        (a, b) => new Date(a.date as string).getTime() - new Date(b.date as string).getTime()
-    )
-    const canChart = valid.length >= 2
-
-    const chartConfig = Object.fromEntries(
-        series.map((s) => [s.key, { label: s.name, color: s.color }])
-    ) satisfies ChartConfig
+    const m = computeSummaryMetrics(summary, patient)
 
     return (
-        <div className="space-y-5">
+        <div className="space-y-4">
             {/* ── Status banner ───────────────────────────────── */}
             <div className={cn("rounded-2xl border p-4 md:p-5", status.banner)}>
                 <div className="flex flex-wrap items-center gap-3">
@@ -101,6 +292,18 @@ export function PatientSummaryView({ summary }: { summary: PatientSummary }) {
                 {summary.statusReason && (
                     <p className="mt-2 text-sm text-foreground/80">{summary.statusReason}</p>
                 )}
+            </div>
+
+            {/* ── KPI tiles ───────────────────────────────────── */}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <StatTile label="Latest recovery" value={formatPct(m.latestAverage)} hint={m.series.length > 1 ? "avg. across conditions" : "most recent reading"} />
+                <StatTile label="Change" value={formatDelta(m.changeAverage)} hint="since first reading" />
+                <StatTile label="Conditions" value={`${m.activeConditions}/${m.totalConditions}`} hint={`active · ${m.medicines} medicine${m.medicines === 1 ? "" : "s"}`} />
+                <StatTile
+                    label="Actions"
+                    value={summary.recommendedActions.length}
+                    hint={m.priorityCounts.URGENT > 0 ? <span className="font-medium text-red-700">{m.priorityCounts.URGENT} urgent</span> : `${m.readings} reading${m.readings === 1 ? "" : "s"} logged`}
+                />
             </div>
 
             {/* ── Critical info ───────────────────────────────── */}
@@ -121,82 +324,37 @@ export function PatientSummaryView({ summary }: { summary: PatientSummary }) {
                 </div>
             )}
 
-            {/* ── Recovery chart ──────────────────────────────── */}
-            <div className="rounded-2xl border border-border bg-card p-4 md:p-5">
-                <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
-                    <Activity className="h-4 w-4 text-brand-blue" />
-                    Recovery Trajectory
-                </div>
-                {canChart ? (
-                    <ChartContainer config={chartConfig} className="aspect-auto h-[220px] w-full">
-                        <AreaChart data={chartData} margin={{ left: 4, right: 12, top: 8 }}>
-                            <defs>
-                                {series.map((s) => (
-                                    <linearGradient key={s.key} id={`fill-${s.key}`} x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor={`var(--color-${s.key})`} stopOpacity={0.28} />
-                                        <stop offset="95%" stopColor={`var(--color-${s.key})`} stopOpacity={0.02} />
-                                    </linearGradient>
-                                ))}
-                            </defs>
-                            <CartesianGrid vertical={false} stroke={CHART_GRID_STROKE} />
-                            <XAxis
-                                dataKey="date"
-                                tickLine={false}
-                                axisLine={false}
-                                tickMargin={8}
-                                minTickGap={24}
-                                tick={CHART_AXIS_TICK}
-                                tickFormatter={(value) =>
-                                    new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric" })
-                                }
-                            />
-                            <YAxis
-                                domain={[0, 100]}
-                                tickLine={false}
-                                axisLine={false}
-                                tickMargin={8}
-                                width={36}
-                                tick={CHART_AXIS_TICK}
-                                tickFormatter={(v) => `${v}%`}
-                            />
-                            <ChartTooltip
-                                cursor={false}
-                                content={
-                                    <ChartTooltipContent
-                                        labelFormatter={(value) =>
-                                            new Date(value).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
-                                        }
-                                        indicator="dot"
-                                    />
-                                }
-                            />
-                            {series.map((s) => (
-                                <Area
-                                    key={s.key}
-                                    dataKey={s.key}
-                                    type="monotone"
-                                    fill={`url(#fill-${s.key})`}
-                                    stroke={`var(--color-${s.key})`}
-                                    strokeWidth={2}
-                                    connectNulls
-                                />
-                            ))}
-                            {series.length > 1 && <ChartLegend content={<ChartLegendContent />} />}
-                        </AreaChart>
-                    </ChartContainer>
-                ) : (
-                    <p className="py-6 text-center text-sm text-muted-foreground">
-                        {valid.length === 1
-                            ? "Only one recovery data point recorded — not enough to plot a trend."
-                            : "No recovery percentages recorded yet."}
-                    </p>
-                )}
+            {/* ── Charts ──────────────────────────────────────── */}
+            <Panel icon={Activity} title="Recovery trajectory" aside={<span className="text-xs text-muted-foreground">% recovered over time</span>}>
+                <TrajectoryChart m={m} />
+            </Panel>
+
+            <div className="grid gap-4 md:grid-cols-2">
+                <Panel icon={BarChart3} title="Latest recovery by condition">
+                    <LatestRecoveryBars m={m} />
+                </Panel>
+                <Panel icon={CalendarRange} title="Treatment timeline" aside={<span className="text-xs text-muted-foreground">striped = ongoing</span>}>
+                    <TreatmentTimeline m={m} />
+                </Panel>
             </div>
 
             {/* ── Recommended actions ─────────────────────────── */}
             {summary.recommendedActions.length > 0 && (
-                <div className="rounded-2xl border border-border bg-card p-4 md:p-5">
-                    <div className="mb-3 text-sm font-semibold text-foreground">Recommended Actions</div>
+                <Panel
+                    icon={ListChecks}
+                    title="Recommended actions"
+                    aside={
+                        <div className="flex gap-1.5">
+                            {(["URGENT", "IMPORTANT", "ROUTINE"] as const).map((p) =>
+                                m.priorityCounts[p] > 0 ? (
+                                    <span key={p} className={cn("rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset", PRIORITY_CONFIG[p].className)}>
+                                        {m.priorityCounts[p]} {p.toLowerCase()}
+                                    </span>
+                                ) : null
+                            )}
+                        </div>
+                    }
+                >
                     <ul className="space-y-2">
                         {summary.recommendedActions.map((a, i) => {
                             const p = PRIORITY_CONFIG[a.priority] ?? PRIORITY_CONFIG.ROUTINE
@@ -212,15 +370,23 @@ export function PatientSummaryView({ summary }: { summary: PatientSummary }) {
                             )
                         })}
                     </ul>
-                </div>
+                </Panel>
             )}
 
-            {/* ── Full markdown report ────────────────────────── */}
-            <div className="prose prose-sm dark:prose-invert max-w-none rounded-2xl border border-border bg-brand-mist/60 p-5 md:p-6">
-                <ReactMarkdown components={markdownComponents}>
-                    {summary.summaryMarkdown}
-                </ReactMarkdown>
-            </div>
+            {/* ── Full narrative (collapsed — charts lead) ────── */}
+            {summary.summaryMarkdown && (
+                <details className="group rounded-2xl border border-border bg-brand-mist/60">
+                    <summary className="flex cursor-pointer list-none items-center gap-2 px-5 py-3.5 text-sm font-semibold text-foreground">
+                        <FileText className="h-4 w-4 text-brand-blue" />
+                        Full clinical narrative
+                        <span className="ml-auto text-xs font-normal text-muted-foreground group-open:hidden">Show</span>
+                        <span className="ml-auto hidden text-xs font-normal text-muted-foreground group-open:inline">Hide</span>
+                    </summary>
+                    <div className="prose prose-sm dark:prose-invert max-w-none px-5 pb-5">
+                        <ReactMarkdown components={markdownComponents}>{summary.summaryMarkdown}</ReactMarkdown>
+                    </div>
+                </details>
+            )}
         </div>
     )
 }

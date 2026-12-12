@@ -475,6 +475,7 @@ export interface DashboardSummaryResponse {
     activePatients: number;
     criticalAlerts: number;
     highRiskPatients: number;
+    recoveredPatients: number;
   };
 }
 
@@ -482,7 +483,7 @@ export async function getDashboardSummary(): Promise<DashboardSummaryResponse> {
   return apiFetch("/dashboard/summaryCard");
 }
 
-export interface HighRiskPatientsResponse {
+export interface PaginatedPatientsResponse {
   success: boolean;
   data: {
     patients: any[];
@@ -495,8 +496,15 @@ export interface HighRiskPatientsResponse {
   };
 }
 
+export type HighRiskPatientsResponse = PaginatedPatientsResponse;
+export type RecoveredPatientsResponse = PaginatedPatientsResponse;
+
 export async function getHighRiskPatients(page = 1, limit = 10): Promise<HighRiskPatientsResponse> {
   return apiFetch(`/patient/high-risk?page=${page}&limit=${limit}`);
+}
+
+export async function getRecoveredPatients(page = 1, limit = 10): Promise<RecoveredPatientsResponse> {
+  return apiFetch(`/patient/recovered?page=${page}&limit=${limit}`);
 }
 
 export interface DashboardChartsResponse {

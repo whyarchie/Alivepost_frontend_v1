@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { AlertCircle, AlertTriangle, HeartPulse, Search, UserRoundPlus, Users } from "lucide-react"
+import { AlertCircle, AlertTriangle, CheckCircle2, HeartPulse, Search, UserRoundPlus, Users } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
 
 import { getDashboardSummary, getDashboardCharts } from "@/lib/api"
@@ -58,6 +58,7 @@ export default function DashboardPage() {
     activePatients: 0,
     criticalAlerts: 0,
     highRiskPatients: 0,
+    recoveredPatients: 0,
   }
 
   const statsCharts = chartsData?.data || {
@@ -94,7 +95,7 @@ export default function DashboardPage() {
       />
 
       {/* KPIs */}
-      <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 xl:grid-cols-5">
         <StatCard
           label="Total patients"
           value={stats.totalPatients}
@@ -131,6 +132,16 @@ export default function DashboardPage() {
           hint={hasHighRisk ? "Need close follow-up" : "None right now"}
           href="/dashboard/high-risk"
           loading={isLoading}
+        />
+        <StatCard
+          label="Recovered patients"
+          value={stats.recoveredPatients ?? 0}
+          icon={CheckCircle2}
+          tone="success"
+          hint="Completed recovery"
+          href="/dashboard/recovered"
+          loading={isLoading}
+          className="col-span-2 sm:col-span-1"
         />
       </div>
 

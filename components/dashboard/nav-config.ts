@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  CheckCircle2,
   ClipboardList,
   LayoutDashboard,
   MessagesSquare,
@@ -26,6 +27,7 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
     items: [
       { title: "Patients", url: "/dashboard/patients", icon: Users, description: "Search and manage enrolled patients" },
       { title: "High risk", url: "/dashboard/high-risk", icon: AlertTriangle, description: "Patients who need attention" },
+      { title: "Recovered", url: "/dashboard/recovered", icon: CheckCircle2, description: "Patients who completed recovery" },
       { title: "Messages", url: "/dashboard/messages", icon: MessagesSquare, description: "Conversations with patients" },
       { title: "Enroll patient", url: "/dashboard/create-patient", icon: UserRoundPlus, description: "Register a new patient" },
     ],

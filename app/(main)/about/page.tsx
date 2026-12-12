@@ -15,33 +15,33 @@ import about4 from "@/public/about4.jpg"
 const values = [
   {
     icon: Users,
-    title: "Patient-first",
-    description: "Every decision we make is rooted in improving patient outcomes and standardizing care.",
+    title: "Recovery-first",
+    description: "Every patient deserves structured guidance, daily follow-up, and hospital connection until recovery is complete.",
   },
   {
     icon: BrainCircuit,
-    title: "Innovation-driven",
-    description: "We leverage cutting-edge AI and data analytics to anticipate needs before they become emergencies.",
+    title: "Evidence-led intelligence",
+    description: "Turning documented, consented recovery journeys into condition-specific hospital insights.",
   },
   {
     icon: Stethoscope,
-    title: "Clinical accuracy",
-    description: "Built alongside medical professionals to ensure our protocols meet the highest standards of care.",
+    title: "Clinical alignment",
+    description: "Reviewed alongside doctors and hospital care teams so workflows stay safe, practical, and accountable.",
   },
   {
     icon: HeartHandshake,
-    title: "Continuous empathy",
-    description: "Technology is our tool, but empathy is our guide. We care deeply about the recovery journey.",
+    title: "Human coordination",
+    description: "Technology works best paired with a dedicated Care Coordination Team connecting patients and doctors.",
   },
   {
     icon: ShieldCheck,
-    title: "Security & trust",
-    description: "We adhere strictly to data privacy and security, keeping patient data safe and compliant.",
+    title: "Consent & privacy",
+    description: "Recovery records and patient stories inform discovery only with explicit patient consent and encryption.",
   },
   {
     icon: Globe2,
-    title: "Accessibility",
-    description: "Making high-quality post-discharge care available to everyone, everywhere.",
+    title: "India first, global ambition",
+    description: "Starting with Indian hospitals and regional workflows while building an intelligence layer designed to scale globally.",
   },
 ]
 
@@ -51,33 +51,56 @@ const team: { name: string; role: string; image?: string }[] = [
   { name: "Shivam Singh", role: "CTO" },
 ]
 
+const roadmapPhases = [
+  {
+    phase: "Phase 01",
+    title: "India Foundation",
+    summary: "Establish hospital partnerships, deploy the Recovery Program on-site, and validate clinical workflows.",
+  },
+  {
+    phase: "Phase 02",
+    title: "Healthcare Intelligence",
+    summary: "Standardize recovery measurements across conditions and introduce discovery progressively with validated evidence.",
+  },
+  {
+    phase: "Phase 03",
+    title: "India Expansion",
+    summary: "Expand hospital networks, enrolled patients, and medical conditions across regions in India.",
+  },
+  {
+    phase: "Phase 04",
+    title: "Global Expansion",
+    summary: "Adapt to international clinical workflows and build condition-specific recovery intelligence worldwide.",
+  },
+]
+
 const impactItems: { title: string; description: string; image: StaticImageData; alt: string; className: string }[] = [
   {
-    title: "Patients monitored",
-    description: "Continuously tracked after discharge, reducing readmission rates by 30%.",
+    title: "Grounded in healthcare research",
+    description: "Shaped through doctor interviews, patient surveys, and on-ground hospital workflow visits.",
     image: about1,
-    alt: "Patient being monitored after discharge",
+    alt: "Patient recovery consultation",
     className: "md:col-span-2",
   },
   {
-    title: "24/7 AI assistance",
-    description: "Our AI systems process health queries round the clock.",
+    title: "Clinically guided workflows",
+    description: "Recovery protocols and daily follow-up check-ins reviewed with clinical experts.",
     image: about2,
-    alt: "AI assistance",
+    alt: "Clinical workflow review",
     className: "md:col-span-1",
   },
   {
-    title: "Zero setup cost",
-    description: "Hospitals embed our solution directly into their workflow.",
+    title: "Hospital MoUs & pilots",
+    description: "Validated inside real hospital settings with dedicated on-site Recovery Departments.",
     image: about3,
-    alt: "Hospital workflow",
+    alt: "Hospital partnership and operations",
     className: "md:col-span-1",
   },
   {
-    title: "Real-time alerts",
-    description: "Detecting anomalies instantly and routing alerts to the right medical staff.",
+    title: "Structured doctor visibility",
+    description: "Triaged patient updates converted into clear daily reports and actionable guidance.",
     image: about4,
-    alt: "Medical staff receiving alerts",
+    alt: "Medical team reviewing recovery updates",
     className: "md:col-span-2",
   },
 ]
@@ -95,17 +118,17 @@ export default function About() {
   return (
     <div className="relative bg-white">
       <PageHero
-        eyebrow="About Alivepost"
+        eyebrow="About AlivePost"
         title={
           <>
-            Revolutionizing <br className="hidden sm:block" />
-            <span className="text-brand-gradient">post-discharge care.</span>
+            Recovery first. <br className="hidden sm:block" />
+            <span className="text-brand-gradient">Discovery next.</span>
           </>
         }
-        description="At Alivepost, our mission is to ensure that no patient feels abandoned after leaving the hospital. We bridge the gap between hospital and home, delivering continuous, AI-driven care that saves lives and reduces medical burdens."
+        description="AlivePost is a healthcare intelligence platform operated by Quillsstroke Private Limited that extends hospital care from treatment to complete recovery — and turns documented journeys into condition-based hospital discovery."
       >
         <Link href="/contact" className={primaryButton}>
-          Join the revolution
+          Schedule Demo Day
           <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/15 transition-transform group-hover:translate-x-0.5">
             <ArrowRight className="h-3.5 w-3.5" />
           </span>
@@ -116,22 +139,25 @@ export default function About() {
       <section className="px-6 py-28 md:py-36">
         <Reveal className="mx-auto max-w-5xl">
           <p className="font-display text-3xl font-medium leading-[1.2] tracking-[-0.03em] text-[#0A1630] md:text-5xl">
-            Discharge shouldn&apos;t be the end of care.{" "}
+            The experiences of today&apos;s recovering patients{" "}
             <span className="text-slate-400">
-              We built Alivepost so every patient goes home with a plan, a daily touchpoint, and a care team that knows
-              the moment something changes.
+              help tomorrow&apos;s patients choose the right hospital — when recovery support and documented hospital
+              experience work together as one connected ecosystem.
             </span>
+          </p>
+          <p className="mt-8 text-sm text-slate-500">
+            Quillsstroke Private Limited · CIN: U32901UP2024PTC202225 · Sector 63, Noida, Uttar Pradesh, India
           </p>
         </Reveal>
       </section>
 
-      {/* Impact */}
+      {/* Credibility in action */}
       <section className="bg-[#F7F9FC] px-6 py-28 md:py-36">
         <div className="mx-auto max-w-6xl">
           <SectionHeading
-            eyebrow="Our impact"
-            title="Making a concrete difference."
-            description="The numbers speak for themselves. We are transforming the healthcare landscape."
+            eyebrow="Foundations of credibility"
+            title="Built on healthcare understanding. Strengthened in real hospitals."
+            description="From stakeholder research and clinical review to live hospital pilots and measured patient follow-up."
           />
           <div className="mt-16 grid gap-4 md:grid-cols-3 md:auto-rows-[340px]">
             {impactItems.map((item, i) => (
@@ -199,6 +225,37 @@ export default function About() {
         </div>
       </section>
 
+      {/* Strategic Roadmap */}
+      <section className="bg-[#F7F9FC] px-6 py-28 md:py-36">
+        <div className="mx-auto max-w-6xl">
+          <SectionHeading
+            eyebrow="Strategic direction"
+            title="India first. Global ambition."
+            description="Build both recovery and discovery. Validate through recovery. Scale through documented healthcare intelligence."
+          />
+          <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {roadmapPhases.map((step, i) => (
+              <motion.div
+                key={step.phase}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-60px" }}
+                transition={{ duration: 0.6, ease: EASE, delay: i * 0.08 }}
+                className="rounded-3xl border border-slate-200/80 bg-white p-6"
+              >
+                <span className="inline-flex rounded-full bg-[#F2F7FF] px-3 py-1 text-xs font-semibold text-[#0B2E6B]">
+                  {step.phase}
+                </span>
+                <h3 className="font-display mt-4 text-xl font-semibold tracking-[-0.02em] text-[#0A1630]">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">{step.summary}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Team */}
       <section className="relative isolate overflow-hidden bg-[#07122A] px-6 py-28 md:py-36">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
@@ -209,8 +266,8 @@ export default function About() {
           <SectionHeading
             dark
             eyebrow="The team"
-            title="Meet the people behind Alivepost."
-            description="The passionate minds working together to reshape healthcare."
+            title="Meet the leadership behind AlivePost."
+            description="Building a connected patient recovery and healthcare intelligence ecosystem with hospitals across India."
           />
           <div className="mx-auto mt-16 grid max-w-3xl gap-4 sm:grid-cols-2">
             {team.map((member, i) => (

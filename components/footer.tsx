@@ -8,23 +8,24 @@ const columns = [
   {
     title: "Platform",
     links: [
-      { name: "Enhanced follow-up", href: "/solutions" },
-      { name: "Home care & pharmacy", href: "/solutions" },
-      { name: "Real-time visibility", href: "/solutions" },
+      { name: "Hospital Dashboard", href: "/solutions#modules" },
+      { name: "Patient Companion App", href: "/solutions#modules" },
+      { name: "Care Coordination Team", href: "/solutions#modules" },
+      { name: "Hospital Discovery", href: "/solutions#modules" },
     ],
   },
   {
-    title: "Solutions",
+    title: "Hospital Rollout",
     links: [
-      { name: "For patients", href: "/solutions" },
-      { name: "For hospitals", href: "/solutions" },
-      { name: "For doctors", href: "/solutions" },
+      { name: "Implementation Playbook", href: "/solutions#playbook" },
+      { name: "Demo Day & Pilot", href: "/solutions#playbook" },
+      { name: "Recovery Department", href: "/solutions#playbook" },
     ],
   },
   {
     title: "Company",
     links: [
-      { name: "About", href: "/about" },
+      { name: "About AlivePost", href: "/about" },
       { name: "Contact", href: "/contact" },
       { name: "Hospital login", href: "https://alivepost.com/login" },
     ],
@@ -41,10 +42,13 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-6 pb-10 pt-20">
         <div className="grid gap-12 lg:grid-cols-[1.3fr_2fr]">
           <div className="max-w-sm">
-            <Image src={Logo} alt="Alivepost" className="h-14 w-auto" />
+            <Image src={Logo} alt="AlivePost" className="h-14 w-auto" />
             <p className="mt-5 text-[15px] leading-relaxed text-slate-600">
-              A 360° post-discharge care and retention system that automates patient follow-up using clinical AI
-              workflows — while generating new revenue streams without adding staff.
+              A healthcare intelligence and patient recovery platform connecting hospital treatment, human-backed care
+              coordination, and condition-based hospital discovery.
+            </p>
+            <p className="mt-4 text-xs leading-relaxed text-slate-500">
+              Operated by Quillsstroke Private Limited · CIN: U32901UP2024PTC202225
             </p>
           </div>
 
@@ -67,13 +71,13 @@ export function Footer() {
         </div>
 
         <div className="mt-16 flex flex-col items-center justify-between gap-3 border-t border-slate-200 pt-6 text-sm text-slate-500 md:flex-row">
-          <p>© {new Date().getFullYear()} AlivePost. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Quillsstroke Private Limited (AlivePost). All rights reserved.</p>
           <p className="flex items-center gap-2">
             <span className="relative flex h-2 w-2">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#7CC242] opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[#7CC242]" />
             </span>
-            Extending care beyond discharge
+            Recovery first. Discovery next.
           </p>
         </div>
       </div>

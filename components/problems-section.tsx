@@ -1,29 +1,37 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { CountUp, EASE, SectionHeading } from "./landing/primitives"
+import { CheckCircle2, HeartPulse, Search } from "lucide-react"
+import { EASE, SectionHeading } from "./landing/primitives"
 
-const problems = [
+const gaps = [
   {
-    value: 60,
-    prefix: "",
-    suffix: "%",
-    label: "of patients",
-    description: "fail to follow full prescription instructions after discharge.",
+    number: "01",
+    title: "The Recovery Gap",
+    icon: HeartPulse,
+    highlight: "Treatment is only one part of the healthcare journey.",
+    description:
+      "After leaving the hospital, patients still need structured guidance, follow-up, and a continuous connection with their treating team.",
+    points: [
+      "Limited and irregular post-treatment follow-up",
+      "Difficulty following medication, diet, and exercise plans",
+      "Recovery progress not clearly visible to the hospital",
+      "Doctors have limited structured visibility between visits",
+    ],
   },
   {
-    value: 18,
-    prefix: "",
-    suffix: "%",
-    label: "unplanned readmissions",
-    description: "driven by missed medicines and ignored symptoms.",
-  },
-  {
-    value: 52,
-    prefix: "$",
-    suffix: "B",
-    label: "every year",
-    description: "lost to the healthcare system through preventable readmissions.",
+    number: "02",
+    title: "The Hospital Discovery Gap",
+    icon: Search,
+    highlight: "“Which hospital has successfully treated patients like me?”",
+    description:
+      "When facing a medical condition, patients lack reliable, condition-specific proof of which hospitals have real experience recovering similar cases.",
+    points: [
+      "Relevant treatment experience is not easily discoverable",
+      "Hard to identify hospitals with similar case experience",
+      "Generic ratings and reviews lack documented recovery context",
+      "Patients need meaningful, condition-specific insights",
+    ],
   },
 ]
 
@@ -38,35 +46,61 @@ export function ProblemsSection() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           dark
-          eyebrow="The problem"
+          eyebrow="Why we exist"
           title={
             <>
-              The black hole of care
+              Healthcare today has
               <br className="hidden md:block" />
-              <span className="text-white/40"> starts at the hospital door.</span>
+              <span className="text-white/40"> two critical gaps.</span>
             </>
           }
-          description="Without structured follow-up, the gap between hospital discharge and home recovery silently drives complications and readmissions."
+          description="Patients need the right hospital before treatment, and continued hospital support after treatment."
         />
 
-        <div className="mt-20 grid gap-px overflow-hidden rounded-3xl border border-white/10 bg-white/10 md:grid-cols-3">
-          {problems.map((p, i) => (
-            <motion.div
-              key={p.label}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.8, ease: EASE, delay: i * 0.12 }}
-              className="group relative bg-[#07122A] p-8 transition-colors duration-500 hover:bg-[#0A1A3A] md:p-10"
-            >
-              <p className="font-display text-6xl font-semibold tracking-[-0.05em] text-white md:text-7xl">
-                <CountUp value={p.value} prefix={p.prefix} suffix={p.suffix} />
-              </p>
-              <p className="mt-6 text-sm font-medium uppercase tracking-[0.14em] text-[#7CC242]">{p.label}</p>
-              <p className="mt-2 text-base leading-relaxed text-white/60">{p.description}</p>
-              <span className="absolute inset-x-8 bottom-0 h-px origin-left scale-x-0 bg-gradient-to-r from-[#0496FD] to-[#7CC242] transition-transform duration-700 group-hover:scale-x-100 md:inset-x-10" />
-            </motion.div>
-          ))}
+        <div className="mt-20 grid gap-6 md:grid-cols-2">
+          {gaps.map((gap, i) => {
+            const Icon = gap.icon
+            return (
+              <motion.article
+                key={gap.title}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.8, ease: EASE, delay: i * 0.12 }}
+                className="group relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-8 transition-colors duration-500 hover:bg-white/[0.06] md:p-10"
+              >
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 text-[#7CC242]">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <span className="font-display text-sm font-semibold uppercase tracking-[0.14em] text-[#7CC242]">
+                      Gap {gap.number}
+                    </span>
+                  </div>
+                </div>
+
+                <h3 className="font-display mt-6 text-2xl font-semibold tracking-[-0.025em] text-white md:text-3xl">
+                  {gap.title}
+                </h3>
+                <p className="mt-3 rounded-2xl border border-white/10 bg-[#0A1A3A]/80 px-4 py-3 text-[15px] font-medium text-[#EAF4FF]">
+                  {gap.highlight}
+                </p>
+                <p className="mt-4 text-base leading-relaxed text-white/65">{gap.description}</p>
+
+                <ul className="mt-6 space-y-3 border-t border-white/10 pt-6">
+                  {gap.points.map((point) => (
+                    <li key={point} className="flex items-start gap-2.5 text-sm leading-relaxed text-white/75">
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0496FD]" />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <span className="absolute inset-x-8 bottom-0 h-px origin-left scale-x-0 bg-gradient-to-r from-[#0496FD] to-[#7CC242] transition-transform duration-700 group-hover:scale-x-100 md:inset-x-10" />
+              </motion.article>
+            )
+          })}
         </div>
       </div>
     </section>

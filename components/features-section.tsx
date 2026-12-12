@@ -1,14 +1,30 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { Lock, ShieldCheck, Stethoscope, Wallet } from "lucide-react"
+import { ClipboardCheck, Hospital, Lock, Stethoscope } from "lucide-react"
 import { EASE, SectionHeading } from "./landing/primitives"
 
 const features = [
-  { icon: ShieldCheck, title: "HIPAA compliant", body: "Built for regulated healthcare data from day one." },
-  { icon: Lock, title: "Encrypted", body: "Sensitive patient data is protected with encryption." },
-  { icon: Stethoscope, title: "Clinical protocol-driven", body: "Designed with healthcare experts, configured to your protocols." },
-  { icon: Wallet, title: "Zero upfront investment", body: "Instant infrastructure — partner with us without capital spend." },
+  {
+    icon: Stethoscope,
+    title: "Clinically guided workflows",
+    body: "Shaped through doctor interviews, patient surveys, and clinical expert reviews of recovery plans.",
+  },
+  {
+    icon: Lock,
+    title: "Consent-based & encrypted",
+    body: "Protected health communication with strict patient consent before any recovery journey informs discovery.",
+  },
+  {
+    icon: Hospital,
+    title: "No HIS / HIMS dependency",
+    body: "Operates cleanly alongside existing hospital processes through an on-site AlivePost Recovery Department.",
+  },
+  {
+    icon: ClipboardCheck,
+    title: "Proven via a ~20-day pilot",
+    body: "Begin with a focused ~20-patient pilot to measure workflow fit, engagement, and clinical value before expanding.",
+  },
 ]
 
 export function FeaturesSection() {
@@ -17,9 +33,9 @@ export function FeaturesSection() {
       <div className="mx-auto grid max-w-6xl gap-16 lg:grid-cols-[1fr_1.2fr] lg:items-center">
         <SectionHeading
           align="left"
-          eyebrow="Enterprise-grade"
-          title="Secure by design. Ready on day one."
-          description="Infrastructure your compliance team will sign off on, and an onboarding your care team won't notice."
+          eyebrow="Credibility & trust"
+          title="India first. Clinically grounded execution."
+          description="AlivePost pairs clinical governance, privacy-protected consent, and dedicated on-ground hospital support from day one."
         />
 
         <div className="grid gap-4 sm:grid-cols-2">

@@ -1,16 +1,27 @@
 "use client"
 
-import { Activity, BellRing, Brain, HeartHandshake, LayoutDashboard, Pill, ShieldCheck, Stethoscope } from "lucide-react"
+import {
+  Activity,
+  Building2,
+  ClipboardList,
+  Headset,
+  HeartPulse,
+  LayoutDashboard,
+  Search,
+  ShieldCheck,
+  Smartphone,
+} from "lucide-react"
 
 const items = [
-  { icon: Brain, label: "AI risk scoring" },
-  { icon: Activity, label: "Daily check-ins" },
-  { icon: Pill, label: "Predictive refills" },
-  { icon: BellRing, label: "Clinical alert engine" },
-  { icon: HeartHandshake, label: "Family engagement" },
-  { icon: LayoutDashboard, label: "Care-team dashboards" },
-  { icon: Stethoscope, label: "Protocol-driven care" },
-  { icon: ShieldCheck, label: "HIPAA compliant" },
+  { icon: LayoutDashboard, label: "Hospital Dashboard" },
+  { icon: Smartphone, label: "Patient Companion App" },
+  { icon: Headset, label: "Care Coordination Team" },
+  { icon: ClipboardList, label: "Daily Recovery Reports" },
+  { icon: Building2, label: "On-Site Recovery Department" },
+  { icon: Activity, label: "Connected Health Devices (Upcoming)" },
+  { icon: HeartPulse, label: "AI Recovery Intelligence (Upcoming)" },
+  { icon: Search, label: "Hospital Discovery (Next Phase)" },
+  { icon: ShieldCheck, label: "Consent-Protected Evidence" },
 ]
 
 export function CapabilityMarquee() {

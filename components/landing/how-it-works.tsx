@@ -1,29 +1,29 @@
 "use client"
 
 import { motion } from "framer-motion"
-import { BellRing, ClipboardCheck, HeartPulse, Hospital } from "lucide-react"
+import { BarChart3, ClipboardList, HeartHandshake, Search } from "lucide-react"
 import { EASE, SectionHeading } from "./primitives"
 
 const steps = [
   {
-    icon: Hospital,
-    title: "Discharge & enrol",
-    body: "Patients are enrolled at discharge with a personalised plan built from your clinical protocols.",
+    icon: HeartHandshake,
+    title: "Support recovery",
+    body: "Help hospitals maintain a structured post-treatment connection through the AlivePost Recovery Program.",
   },
   {
-    icon: HeartPulse,
-    title: "Daily AI check-ins",
-    body: "Automated check-ins capture symptoms, vitals and medication adherence — no extra staff required.",
+    icon: ClipboardList,
+    title: "Document experience",
+    body: "Capture patient recovery journeys cleanly — including milestones, check-ins, and doctor follow-ups.",
   },
   {
-    icon: BellRing,
-    title: "Early alerts",
-    body: "Risk scoring flags deteriorating patients and routes alerts to the right care-team member.",
+    icon: BarChart3,
+    title: "Develop intelligence",
+    body: "Turn documented, consented recovery records into structured, condition-specific hospital insights.",
   },
   {
-    icon: ClipboardCheck,
-    title: "Recovery, documented",
-    body: "Every interaction is logged, giving doctors the data they need and hospitals the outcomes to show.",
+    icon: Search,
+    title: "Enable discovery",
+    body: "Help tomorrow's patients discover hospitals with relevant, documented treatment and recovery experience.",
   },
 ]
 
@@ -33,8 +33,8 @@ export function HowItWorks() {
       <div className="mx-auto max-w-6xl">
         <SectionHeading
           eyebrow="How it works"
-          title="From discharge to recovery, in four steps."
-          description="Alivepost slots into your existing discharge process and keeps working long after the patient leaves."
+          title="The AlivePost journey: from recovery to discovery."
+          description="Today's structured patient recovery builds tomorrow's trusted healthcare intelligence — in four connected stages."
         />
 
         <div className="relative mt-20">

@@ -6,7 +6,7 @@ import Link from "next/link"
 import { motion } from "framer-motion"
 
 export default function PrivacyPolicyPage() {
-    const lastUpdated = "April 2026"
+    const lastUpdated = "December 2026"
 
     return (
         <div className="min-h-screen bg-background font-sans text-foreground selection:bg-primary/30 scroll-smooth">
@@ -21,7 +21,7 @@ export default function PrivacyPolicyPage() {
                     </Link>
                     <div className="flex items-center gap-2">
                         <Shield className="h-5 w-5 text-primary" />
-                        <span className="font-bold tracking-tight">Alive Post</span>
+                        <span className="font-bold tracking-tight">AlivePost</span>
                     </div>
                 </div>
             </header>
@@ -37,7 +37,7 @@ export default function PrivacyPolicyPage() {
                         Privacy Policy
                     </h1>
                     <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                        Your health data is private, and we keep it that way. Learn how we handle your information at Alive Post.
+                        Your health data is private, and we keep it that way. Learn how we handle your information at AlivePost.
                     </p>
                     <div className="inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2">
                         Last updated: {lastUpdated}
@@ -130,6 +130,10 @@ export default function PrivacyPolicyPage() {
                                             <div className="text-foreground">AlivePost</div>
                                         </div>
                                         <div>
+                                            <div className="text-sm text-muted-foreground font-medium">Corporate Identification Number (CIN)</div>
+                                            <div className="text-foreground">U32901UP2024PTC202225</div>
+                                        </div>
+                                        <div>
                                             <div className="text-sm text-muted-foreground font-medium">Email</div>
                                             <div className="text-foreground">
                                                 <a href="mailto:Abhishek@alivepost.com" className="text-primary hover:underline transition-colors">Abhishek@alivepost.com</a>
@@ -141,7 +145,7 @@ export default function PrivacyPolicyPage() {
                                                 <a href="https://alivepost.com" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline transition-colors">https://alivepost.com</a>
                                             </div>
                                         </div>
-                                        <div className="sm:col-span-2">
+                                        <div>
                                             <div className="text-sm text-muted-foreground font-medium">Registered Office</div>
                                             <div className="text-foreground">H-53, Sector 63, Noida, Uttar Pradesh - 201301, India</div>
                                         </div>
@@ -290,6 +294,9 @@ export default function PrivacyPolicyPage() {
                                     <li>
                                         <span className="text-foreground font-medium underline decoration-primary underline-offset-4">Firebase (Google LLC):</span> Used for push notifications only. FCM tokens processed per Google's policy.
                                     </li>
+                                    <li>
+                                        <span className="text-foreground font-medium underline decoration-primary underline-offset-4">Consent-based hospital discovery insights:</span> Only with your explicit consent and clinical review may aggregated recovery experience or optional patient stories contribute to hospital discovery.
+                                    </li>
                                 </ul>
                             </div>
                             <div className="rounded-2xl border border-destructive/20 bg-destructive/5 p-6">
@@ -390,10 +397,10 @@ export default function PrivacyPolicyPage() {
                 <footer className="mt-20 pt-12 border-t text-center space-y-4">
                     <div className="flex items-center justify-center gap-2">
                         <Shield className="h-5 w-5 text-primary" />
-                        <span className="font-bold tracking-tight">Alive Post</span>
+                        <span className="font-bold tracking-tight">AlivePost</span>
                     </div>
                     <p className="text-xs text-muted-foreground">
-                        © 2026 Alivepost AI Healthcare. All rights reserved.
+                        © {new Date().getFullYear()} Quillsstroke Private Limited (AlivePost). CIN: U32901UP2024PTC202225. All rights reserved.
                     </p>
                 </footer>
             </main>

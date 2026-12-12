@@ -29,10 +29,19 @@ const _jetbrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
-  title: "Alivepost | AI-Powered Healthcare",
-  description: "Alivepost is an AI-powered healthcare platform that helps you stay connected with your doctor and manage your health.",
-  keywords: ["Alivepost", "AI-Powered Healthcare", "Post-discharge care", "Healthcare", "Alivepost AI", "Alivepost Healthcare"],
-  generator: 'Alivepost'
+  title: "AlivePost | Patient Recovery & Hospital Connectivity Platform",
+  description:
+    "AlivePost is a healthcare intelligence platform connecting hospital treatment with structured patient recovery today and condition-based hospital discovery next.",
+  keywords: [
+    "AlivePost",
+    "Alivepost",
+    "Patient Recovery",
+    "Hospital Connectivity Platform",
+    "Care Coordination",
+    "Hospital Discovery Intelligence",
+    "Post-discharge care",
+  ],
+  generator: "AlivePost",
 }
 
 export const viewport: Viewport = {

@@ -64,8 +64,8 @@ export function Navigation() {
             : "border-transparent bg-transparent"
         )}
       >
-        <Link href="/" className="flex shrink-0 items-center" aria-label="Alivepost home">
-          <Image src={Logo} alt="Alivepost" priority className="h-10 w-auto md:h-11" />
+        <Link href="/" className="flex shrink-0 items-center" aria-label="AlivePost home">
+          <Image src={Logo} alt="AlivePost" priority className="h-10 w-auto md:h-11" />
         </Link>
 
         <ul className="relative hidden items-center gap-1 rounded-full border border-slate-200/70 bg-white/60 p-1 backdrop-blur lg:flex">
@@ -111,7 +111,7 @@ export function Navigation() {
             href="/contact"
             className="group inline-flex items-center gap-1.5 rounded-full bg-[#0A1630] py-2 pl-4 pr-3 text-sm font-medium text-white shadow-[0_6px_20px_-6px_rgba(10,22,48,0.6)] transition-all hover:bg-[#0B2E6B]"
           >
-            Book a demo
+            Schedule Demo Day
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
         </div>
@@ -156,7 +156,7 @@ export function Navigation() {
                 href="/contact"
                 className="rounded-xl bg-[#0A1630] px-4 py-3 text-center text-sm font-medium text-white"
               >
-                Book a demo
+                Schedule Demo Day
               </Link>
             </div>
           </motion.div>

@@ -104,7 +104,7 @@ export function LoginForm({
       <header className="relative z-10 flex h-[72px] items-center border-b border-[#E4E8EF] bg-white px-6 md:px-10">
         <Image
           src="/logo.png"
-          alt="Alivepost"
+          alt="AlivePost"
           width={900}
           height={472}
           priority
@@ -125,7 +125,7 @@ export function LoginForm({
                 Sign In
               </h1>
               <p className="text-sm text-[#6F6A66]">
-                Use your Alivepost hospital account
+                Use your AlivePost hospital account
               </p>
             </div>
 
@@ -192,7 +192,7 @@ export function LoginForm({
             <div className="flex items-start gap-2 rounded-[4px] bg-[#F7F9FC] px-3 py-2.5 text-xs text-[#6F6A66]">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <span>
-                Forgot your credentials? Contact your hospital administrator or Alivepost support.
+                Forgot your credentials? Contact your hospital administrator or AlivePost support.
               </span>
             </div>
           </form>
@@ -202,7 +202,7 @@ export function LoginForm({
       {/* Footer */}
       <footer className="relative z-10 border-t border-[#E4E8EF] bg-[#F7F9FC] px-6 py-5 text-xs text-[#6F6A66] md:px-10">
         <div className="flex flex-col items-center justify-between gap-3 md:flex-row">
-          <span>© {new Date().getFullYear()} Alivepost. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} Quillsstroke Private Limited (AlivePost). All rights reserved.</span>
           <nav className="flex items-center gap-5">
             <Link href="/privacy" className="hover:text-[#0A1630] hover:underline underline-offset-4">
               Privacy Policy

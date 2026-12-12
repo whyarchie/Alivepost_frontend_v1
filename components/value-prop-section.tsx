@@ -8,30 +8,45 @@ import { cn } from "@/lib/utils"
 
 const audiences = [
   {
-    key: "patients",
-    tab: "Patients",
-    icon: HeartPulse,
-    heading: "Safer recovery & peace of mind",
-    body: "Patients go home with a plan, a daily touchpoint and a care team that knows when something isn't right — and so do their families.",
-    benefits: ["Personalised care plans", "24/7 monitoring", "Family engagement"],
-    accent: "from-[#0496FD] to-[#3FB6C9]",
-  },
-  {
     key: "hospitals",
     tab: "Hospitals",
     icon: TrendingUp,
-    heading: "Retention, revenue & reputation",
-    body: "Turn post-discharge risk into a new service line. Keep patients connected to your hospital, without adding staff or upfront cost.",
-    benefits: ["New revenue streams", "Reduced readmissions", "Zero upfront cost"],
+    heading: "Extend your relationship beyond treatment",
+    body: "Maintain a structured post-discharge connection via an on-site AlivePost Recovery Department without overburdening hospital staff — while building documented recovery experience for future discovery.",
+    benefits: [
+      "On-site Recovery Department & dedicated team",
+      "Continuous visibility into patient recovery",
+      "Documented condition-wise recovery evidence",
+      "Future hospital discovery opportunity",
+    ],
     accent: "from-[#3FB6C9] to-[#7CC242]",
+  },
+  {
+    key: "patients",
+    tab: "Patients",
+    icon: HeartPulse,
+    heading: "Your recovery deserves continued support",
+    body: "Go home with a clear recovery plan, timely reminders, family involvement, and responsive care coordination — and benefit from more informed hospital discovery as verified experience grows.",
+    benefits: [
+      "Structured daily recovery plan & reminders",
+      "Ongoing connection with your treating hospital",
+      "Human Care Coordination Team support",
+      "Family participation & easy concern raising",
+    ],
+    accent: "from-[#0496FD] to-[#3FB6C9]",
   },
   {
     key: "doctors",
     tab: "Doctors",
     icon: ClipboardList,
-    heading: "Data-driven clinical insight",
-    body: "See how every patient is recovering between visits, with alerts that surface the ones who need you now.",
-    benefits: ["Real-time patient data", "Early intervention alerts", "Better outcomes"],
+    heading: "Structured daily reports, not noise",
+    body: "AlivePost organizes daily patient responses and coordinates routine questions first, delivering clear clinical summaries so treating doctors can act quickly on meaningful updates.",
+    benefits: [
+      "Organized daily recovery summaries",
+      "Triaged concerns & escalation workflow",
+      "Visibility into medication & activity adherence",
+      "Timely guidance communicated back to patients",
+    ],
     accent: "from-[#0B2E6B] to-[#0496FD]",
   },
 ]
@@ -45,9 +60,9 @@ export function ValuePropSection() {
     <section id="value" className="relative bg-[#F7F9FC] px-6 py-28 md:py-36">
       <div className="mx-auto max-w-6xl">
         <SectionHeading
-          eyebrow="Who it's for"
-          title="Value across the whole care ecosystem."
-          description="Aligning incentives for every stakeholder, turning post-discharge risk into recovery and revenue."
+          eyebrow="Customer value"
+          title="Better-connected hospitals. Better-supported patients."
+          description="Creating measurable value across hospitals, patients, and doctors throughout the complete recovery journey."
         />
 
         <div className="mt-14 flex justify-center">

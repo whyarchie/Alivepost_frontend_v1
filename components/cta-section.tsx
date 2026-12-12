@@ -15,24 +15,24 @@ export function CTASection() {
         </div>
 
         <h2 className="font-display mx-auto max-w-3xl text-balance text-4xl font-semibold leading-[1.02] tracking-[-0.04em] text-white md:text-6xl">
-          Ready to transform post-discharge care at your hospital?
+          Ready to launch a connected recovery program at your hospital?
         </h2>
-        <p className="mx-auto mt-6 max-w-xl text-lg text-white/60">
-          Partner with us for instant infrastructure and zero upfront investment.
+        <p className="mx-auto mt-6 max-w-2xl text-lg text-white/60">
+          Start with a hands-on Demo Day and validate the full workflow through a ~20-patient, ~20-day pilot with dedicated on-ground support.
         </p>
         <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <Link
             href="/contact"
             className="group inline-flex items-center gap-2 rounded-full bg-white py-3.5 pl-6 pr-5 text-[15px] font-medium text-[#0A1630] transition-colors hover:bg-[#EAF4FF]"
           >
-            Schedule a consultation
+            Schedule Demo Day
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
           <Link
-            href="/solutions"
+            href="/solutions#playbook"
             className="inline-flex items-center rounded-full border border-white/20 px-6 py-3.5 text-[15px] font-medium text-white transition-colors hover:bg-white/10"
           >
-            See how it works
+            View implementation playbook
           </Link>
         </div>
       </Reveal>

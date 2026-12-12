@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 
-const ADDRESS = "H-53, A Block, Sector 63, Noida, Uttar Pradesh 201309"
+const ADDRESS = "H-53, Sector 63, Noida, Uttar Pradesh 201301, India"
 
 const contactMethods = [
   {
@@ -69,14 +69,14 @@ export default function Contact() {
   return (
     <div className="relative bg-white">
       <PageHero
-        eyebrow="Contact us"
+        eyebrow="Schedule Demo Day"
         title={
           <>
-            We&apos;d love to <br className="hidden sm:block" />
-            <span className="text-brand-gradient">hear from you.</span>
+            Bring AlivePost to <br className="hidden sm:block" />
+            <span className="text-brand-gradient">your hospital.</span>
           </>
         }
-        description="Whether you have a question about features, pricing, or anything else, our team is ready to answer all your questions."
+        description="Book a focused Demo Day or start a conversation about a ~20-patient, ~20-day hospital pilot with dedicated on-ground support."
         className="pb-12 md:pb-16"
       />
 
@@ -90,16 +90,16 @@ export default function Contact() {
             className="flex flex-col gap-4"
           >
             <div className="rounded-3xl bg-[#07122A] p-8 text-white">
-              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">Get in touch</h2>
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">Partner with AlivePost</h2>
               <p className="mt-2 text-[15px] leading-relaxed text-white/60">
-                Fill out the form and our team will get back to you within 24 hours.
+                Share your hospital details to schedule a live Demo Day and explore setting up a dedicated Recovery Program.
               </p>
               <div className="mt-6 flex items-center gap-2 text-sm text-white/70">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#7CC242] opacity-60" />
                   <span className="relative inline-flex h-2 w-2 rounded-full bg-[#7CC242]" />
                 </span>
-                Typically replies within a day
+                Quillsstroke Private Limited · Noida, India
               </div>
             </div>
 
@@ -169,10 +169,23 @@ export default function Contact() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="subject" className="text-sm font-medium text-slate-700">
-                  Subject
+                <Label htmlFor="hospital" className="text-sm font-medium text-slate-700">
+                  Hospital / Organization
                 </Label>
-                <Input id="subject" name="_subject" placeholder="How can we help?" className={fieldClass} required />
+                <Input id="hospital" name="Hospital" placeholder="City Care Hospital" className={fieldClass} required />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="subject" className="text-sm font-medium text-slate-700">
+                  Topic
+                </Label>
+                <Input
+                  id="subject"
+                  name="_subject"
+                  placeholder="Schedule Demo Day / 20-patient pilot / General inquiry"
+                  className={fieldClass}
+                  required
+                />
               </div>
 
               <div className="space-y-2">
@@ -182,7 +195,7 @@ export default function Contact() {
                 <Textarea
                   id="message"
                   name="message"
-                  placeholder="Tell us a little about your hospital and what you're looking for…"
+                  placeholder="Tell us about your hospital, departments, and what you'd like to explore…"
                   className={`${fieldClass} h-auto min-h-[160px] resize-y py-3`}
                   required
                 />

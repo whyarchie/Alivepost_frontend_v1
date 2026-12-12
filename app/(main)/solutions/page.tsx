@@ -15,6 +15,7 @@ import {
   Home,
   Hospital,
   LayoutDashboard,
+  PlayCircle,
   Search,
   Smartphone,
   Users,
@@ -316,6 +317,58 @@ export default function Solutions() {
           Explore the modules
         </a>
       </PageHero>
+
+      {/* Project Explainer Video */}
+      <section id="overview" className="scroll-mt-24 border-b border-slate-100 bg-white px-6 py-20 md:py-28">
+        <div className="mx-auto max-w-5xl">
+          <SectionHeading
+            eyebrow="Project overview"
+            title="See how AlivePost works."
+            description="A quick walkthrough of the AlivePost platform — connecting hospitals, care coordination teams, and recovering patients."
+          />
+
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-80px" }}
+            transition={{ duration: 0.8, ease: EASE, delay: 0.08 }}
+            className="mx-auto mt-12 max-w-4xl overflow-hidden rounded-3xl border border-slate-200/80 bg-[#F7F9FC] p-2 shadow-[0_24px_70px_-30px_rgba(11,46,107,0.2)]"
+          >
+            <div className="relative aspect-video w-full overflow-hidden rounded-[20px] bg-[#0A1630]">
+              <iframe
+                className="absolute inset-0 h-full w-full"
+                src="https://www.youtube.com/embed/gA98IsS3WEQ?rel=0"
+                title="AlivePost project explanation video"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+                loading="lazy"
+              />
+            </div>
+            <div className="flex flex-col justify-between gap-3 px-4 py-4 sm:flex-row sm:items-center sm:px-5">
+              <div className="flex items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0496FD]/10 text-[#0496FD]">
+                  <PlayCircle className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-[#0A1630]">Project Overview &amp; Platform Walkthrough</p>
+                  <p className="text-xs text-slate-500">
+                    Learn how AlivePost connects hospitals, care teams, and recovering patients.
+                  </p>
+                </div>
+              </div>
+              <a
+                href="https://youtu.be/gA98IsS3WEQ"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-[#0B2E6B] transition-colors hover:border-[#0496FD]/40 hover:bg-[#F2F7FF] sm:self-auto"
+              >
+                Watch on YouTube
+              </a>
+            </div>
+          </motion.div>
+        </div>
+      </section>
 
       {/* Modules */}
       <section id="modules" className="scroll-mt-24 px-6 py-28 md:py-36">

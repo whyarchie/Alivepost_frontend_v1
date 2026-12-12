@@ -6,14 +6,15 @@ import { useQuery } from "@tanstack/react-query"
 import {
     Sparkles, RefreshCw, AlertCircle, ShieldAlert, ShieldCheck,
     Shield, HeartPulse, HelpCircle, ChevronDown, AlertTriangle, ArrowUpCircle,
-    CircleDot, Lightbulb, ListChecks, FileText,
+    CircleDot, Lightbulb, ListChecks, FileText, Download,
 } from "lucide-react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Panel } from "@/components/dashboard/kit"
 import { cn } from "@/lib/utils"
-import { getHospitalAiOverview, type PopulationStatus } from "@/lib/api"
+import { getHospitalAiOverview, getHospitalMe, type PopulationStatus } from "@/lib/api"
 
 const STATUS_CONFIG: Record<PopulationStatus, {
     label: string; banner: string; chip: string; accent: string; icon: React.ElementType
@@ -55,6 +56,12 @@ function SectionLabel({ icon: Icon, children, className }: { icon: React.Element
 
 export function HospitalOverviewCard() {
     const [showFull, setShowFull] = useState(false)
+    const [isPrinting, setIsPrinting] = useState(false)
+
+    const hospitalMeQuery = useQuery({
+        queryKey: ["hospital-me"],
+        queryFn: getHospitalMe,
+    })
 
     const { data, isLoading, isFetching, isError, error, refetch } = useQuery({
         queryKey: ["hospital-ai-overview"],
@@ -71,6 +78,34 @@ export function HospitalOverviewCard() {
     const status = STATUS_CONFIG[overview?.status ?? "UNKNOWN"] ?? STATUS_CONFIG.UNKNOWN
     const StatusIcon = status.icon
 
+    function resolveHospital() {
+        if (hospitalMeQuery.data?.data) return hospitalMeQuery.data.data
+        try {
+            const stored = localStorage.getItem("hospitalInfo")
+            if (stored) return JSON.parse(stored)
+        } catch {}
+        return undefined
+    }
+
+    async function handleDownloadOverview() {
+        if (!overview) return
+        setIsPrinting(true)
+        try {
+            const { downloadHospitalOverview } = await import("@/lib/hospital-overview-report")
+            if (!downloadHospitalOverview(overview, resolveHospital())) {
+                toast.error("Couldn't open the overview report", {
+                    description: "Allow pop-ups for this site, then try again.",
+                })
+            }
+        } catch (err) {
+            toast.error("Couldn't build the overview report", {
+                description: err instanceof Error ? err.message : undefined,
+            })
+        } finally {
+            setIsPrinting(false)
+        }
+    }
+
     return (
         <Panel
             title={
@@ -82,16 +117,29 @@ export function HospitalOverviewCard() {
             description="Auto-generated summary of your entire patient population"
             icon={Sparkles}
             action={
-                <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-1.5"
-                    onClick={() => refetch()}
-                    disabled={isFetching}
-                >
-                    <RefreshCw className={cn("h-3.5 w-3.5", isFetching && "animate-spin")} />
-                    <span className="hidden sm:inline">{isLoading ? "Analyzing" : "Regenerate"}</span>
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5"
+                        onClick={handleDownloadOverview}
+                        disabled={!overview || isLoading || isError || isPrinting}
+                        aria-label="Download / Print"
+                    >
+                        <Download className="h-3.5 w-3.5" />
+                        <span className="hidden sm:inline">{isPrinting ? "Preparing..." : "Download / Print"}</span>
+                    </Button>
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5"
+                        onClick={() => refetch()}
+                        disabled={isFetching}
+                    >
+                        <RefreshCw className={cn("h-3.5 w-3.5", isFetching && "animate-spin")} />
+                        <span className="hidden sm:inline">{isLoading ? "Analyzing" : "Regenerate"}</span>
+                    </Button>
+                </div>
             }
         >
             {isLoading ? (

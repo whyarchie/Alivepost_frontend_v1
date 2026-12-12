@@ -8,27 +8,24 @@
 // the markdown narrative into static HTML.
 
 import { format } from "date-fns";
-import { renderToStaticMarkup } from "react-dom/server";
-import ReactMarkdown from "react-markdown";
 
 import type { PatientSummary } from "@/lib/api";
 import { printHtml } from "@/lib/print-html";
+import {
+  buildReportDocument,
+  esc,
+  hospitalPrefix,
+  renderMarkdownHtml,
+  renderRecommendedActionsSection,
+  type ReportHospital,
+  type StatusToken,
+} from "@/lib/report-document";
 import {
   computeSummaryMetrics,
   formatDelta,
   formatPct,
   type SummaryMetrics,
 } from "@/lib/patient-summary-metrics";
-
-function esc(value: unknown): string {
-  if (value === null || value === undefined) return "";
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 function safeDate(value: unknown, pattern: string): string {
   if (!value) return "—";
@@ -43,16 +40,9 @@ function ageFromDob(dob: unknown): string {
   return `${Math.floor((Date.now() - d.getTime()) / (365.25 * 24 * 60 * 60 * 1000))} yrs`;
 }
 
-interface ReportHospital {
-  name?: string;
-  address?: string;
-  contactNumber?: string;
-  helplineNumber?: string;
-}
-
-// Status / priority tokens: each pairs a glyph + label with colour so meaning
+// Status / trend tokens: each pairs a glyph + label with colour so meaning
 // never rests on colour alone (also survives greyscale printing).
-const STATUS: Record<string, { label: string; glyph: string; fg: string; bg: string; border: string }> = {
+const STATUS: Record<string, StatusToken> = {
   CRITICAL: { label: "Critical", glyph: "!", fg: "#b42318", bg: "#fef3f2", border: "#fecdca" },
   WATCH: { label: "Watch", glyph: "△", fg: "#b54708", bg: "#fffaeb", border: "#fedf89" },
   STABLE: { label: "Stable", glyph: "✓", fg: "#067647", bg: "#ecfdf3", border: "#abefc6" },
@@ -64,11 +54,6 @@ const TREND: Record<string, { label: string; glyph: string }> = {
   FLAT: { label: "Flat", glyph: "→" },
   DECLINING: { label: "Declining", glyph: "↘" },
   INSUFFICIENT_DATA: { label: "Insufficient data", glyph: "·" },
-};
-const PRIORITY: Record<string, { fg: string; bg: string; border: string }> = {
-  URGENT: STATUS.CRITICAL,
-  IMPORTANT: STATUS.WATCH,
-  ROUTINE: STATUS.UNKNOWN,
 };
 
 // ── Recovery trajectory as an inline SVG line chart ──
@@ -175,6 +160,42 @@ function timeline(m: SummaryMetrics): string {
   </div>`;
 }
 
+const PATIENT_EXTRA_CSS = `
+  .facts { display:grid; grid-template-columns:1.6fr 1.2fr .9fr 1.1fr 1.1fr; border:1px solid var(--line); }
+  .fact { padding:1.2mm 2.2mm; border-right:1px solid var(--line); }
+  .fact:last-child { border-right:0; }
+  .fact-label { font-size:6.6pt; color:var(--muted); font-weight:700; letter-spacing:.25px; }
+  .fact-value { font-size:9pt; font-weight:700; color:#20394f; margin-top:.8mm; }
+  .trend { font-size:8.5pt; font-weight:700; color:var(--navy); white-space:nowrap; }
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:3mm; }
+  .chart { width:100%; height:auto; display:block; }
+  .tick { font-size:9px; fill:#5b6577; }
+  .end-label { font-size:9.5px; font-weight:700; fill:#263b4f; }
+  .legend { display:flex; flex-wrap:wrap; gap:1mm 4mm; font-size:7.4pt; color:#344b5e; margin-bottom:1mm; }
+  .legend i, .bar-head i, .key { display:inline-block; width:2.4mm; height:2.4mm; border-radius:.5mm; margin-right:1.2mm; vertical-align:-.2mm; }
+  .bars { display:flex; flex-direction:column; gap:2.2mm; }
+  .bar-head { display:flex; justify-content:space-between; gap:2mm; font-size:7.8pt; margin-bottom:.8mm; }
+  .bar-head b { color:var(--navy); }
+  .bar-head em { font-style:normal; color:var(--muted); font-size:7pt; margin-left:1mm; }
+  .bar-track { position:relative; height:2.6mm; background:#eef2f5; border-radius:.8mm; overflow:hidden; }
+  .bar-fill { height:100%; border-radius:.8mm; }
+  .bar-first, .first-key { position:absolute; top:0; width:2px; height:100%; background:rgba(38,59,79,.65); }
+  .first-key { position:static; display:inline-block; height:3mm; vertical-align:-.6mm; margin-right:1mm; }
+  .chart-note { font-size:6.8pt; color:var(--muted); margin-top:1mm; }
+  .timeline { display:flex; flex-direction:column; gap:1.8mm; }
+  .tl-row { display:grid; grid-template-columns:36mm 1fr; gap:2.5mm; align-items:center; }
+  .tl-label { font-size:7.8pt; min-width:0; }
+  .tl-label div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tl-label small { display:block; font-size:6.4pt; color:var(--muted); }
+  .tl-track { position:relative; height:4mm; background:#f5f7f9; border-radius:.8mm; }
+  .tl-bar { position:absolute; top:.6mm; height:2.8mm; border-radius:.8mm; }
+  .tl-bar.ongoing { border-top-right-radius:0; border-bottom-right-radius:0; background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.4) 0 1mm, transparent 1mm 2.2mm); }
+  .tl-today { position:absolute; top:-.6mm; width:1px; height:5.2mm; background:rgba(24,59,91,.75); }
+  .tl-axis { margin-top:-.6mm; }
+  .tl-scale { display:flex; justify-content:space-between; font-size:6.6pt; color:var(--muted); }
+  .table.compact { margin-top:1.5mm; font-size:7.2pt; }
+`;
+
 export function buildPatientSummaryHtml(summary: PatientSummary, patient: any, hospital?: ReportHospital): string {
   const m = computeSummaryMetrics(summary, patient);
   const hosp: ReportHospital =
@@ -183,15 +204,10 @@ export function buildPatientSummaryHtml(summary: PatientSummary, patient: any, h
   const issuedOn = new Date();
   const status = STATUS[summary.status] ?? STATUS.UNKNOWN;
   const trend = TREND[summary.trend] ?? TREND.INSUFFICIENT_DATA;
-  const prefix = hospitalName.replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase() || "RPT";
-  const reportNo = `${prefix}/SUM/${String(patient?.id ?? 0).padStart(3, "0")}/${format(issuedOn, "yyyyMMdd")}`;
+  const reportNo = `${hospitalPrefix(hospitalName)}/SUM/${String(patient?.id ?? 0).padStart(3, "0")}/${format(issuedOn, "yyyyMMdd")}`;
   const hospitalPatientId = patient?.conditions?.find((c: any) => c.HospitalPatientId)?.HospitalPatientId;
-  const helpline = hosp.helplineNumber || hosp.contactNumber || "";
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
 
-  const narrative = summary.summaryMarkdown
-    ? renderToStaticMarkup(<ReactMarkdown>{summary.summaryMarkdown}</ReactMarkdown>)
-    : "";
+  const narrative = renderMarkdownHtml(summary.summaryMarkdown);
 
   const age = ageFromDob(patient?.dateOfBirth);
   const facts = [
@@ -219,17 +235,7 @@ export function buildPatientSummaryHtml(summary: PatientSummary, patient: any, h
       .join("")}</ul></div>`
     : "";
 
-  const actions = summary.recommendedActions.length
-    ? `<section class="section avoid-break">
-      <div class="section-heading">RECOMMENDED ACTIONS</div>
-      <table class="table"><thead><tr><th style="width:18%">PRIORITY</th><th>ACTION</th></tr></thead><tbody>${summary.recommendedActions
-      .map((a) => {
-        const p = PRIORITY[a.priority] ?? PRIORITY.ROUTINE;
-        return `<tr><td><span class="chip" style="color:${p.fg};background:${p.bg};border-color:${p.border}">${esc(a.priority)}</span></td><td>${esc(a.action)}</td></tr>`;
-      })
-      .join("")}</tbody></table>
-    </section>`
-    : "";
+  const actions = renderRecommendedActionsSection(summary.recommendedActions);
 
   // Table view of the chart data (accessible + exact numbers on paper).
   const dataTable = m.series.length
@@ -240,131 +246,7 @@ export function buildPatientSummaryHtml(summary: PatientSummary, patient: any, h
       .join("")}</tbody></table>`
     : "";
 
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Patient Health Summary - ${esc(patient?.name || "Patient")} - ${esc(hospitalName)}</title>
-<style>
-  :root { --navy:#183b5b; --teal:#15988f; --teal-dark:#087e78; --pale:#f2f6f8; --line:#c6d5df; --ink:#263b4f; --muted:#60758a; }
-  * { box-sizing:border-box; }
-  html, body { margin:0; padding:0; font-family:Arial, Helvetica, sans-serif; color:var(--ink); }
-  body { background:#e9eef1; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-  .sheet { width:210mm; min-height:297mm; margin:8mm auto 10mm; padding:7mm 12mm 5mm; background:#fff; box-shadow:0 3px 18px rgba(20,48,65,.16); display:flex; flex-direction:column; }
-  .brand-row { display:flex; align-items:center; justify-content:space-between; padding:0 0 2mm; border-bottom:1.1mm solid var(--teal); min-height:18mm; }
-  .hospital-brand { display:flex; align-items:center; gap:3mm; }
-  .hospital-symbol { width:10mm; height:10mm; flex:0 0 10mm; border:1px solid var(--teal); border-radius:2.5mm; display:flex; align-items:center; justify-content:center; color:var(--teal); font-size:24pt; line-height:1; }
-  .hospital-name { color:#243f56; font-size:16pt; font-weight:800; letter-spacing:.15px; }
-  .hospital-address { color:var(--muted); font-size:7.5pt; margin-top:.6mm; }
-  .alive-logo { width:34mm; height:auto; max-height:14mm; object-fit:contain; }
-  .title-row { display:flex; justify-content:space-between; align-items:flex-end; gap:7mm; padding:2.5mm 0 1.8mm; }
-  .title-row h1 { font-size:17pt; line-height:1; margin:0 0 1.5mm; color:var(--navy); letter-spacing:.3px; }
-  .title-row p { margin:0; font-size:8.5pt; color:var(--muted); }
-  .meta { min-width:72mm; border-left:1px solid var(--line); padding-left:5mm; }
-  .meta-line { display:flex; justify-content:space-between; gap:4mm; padding:.9mm 0; }
-  .meta-line + .meta-line { border-top:1px solid #e0e7eb; }
-  .meta-label { color:var(--muted); font-size:7pt; font-weight:700; letter-spacing:.4px; }
-  .meta-value { color:var(--navy); font-size:9pt; font-weight:700; white-space:nowrap; }
-  .facts { display:grid; grid-template-columns:1.6fr 1.2fr .9fr 1.1fr 1.1fr; border:1px solid var(--line); }
-  .fact { padding:1.2mm 2.2mm; border-right:1px solid var(--line); }
-  .fact:last-child { border-right:0; }
-  .fact-label, .tile-label { font-size:6.6pt; color:var(--muted); font-weight:700; letter-spacing:.25px; }
-  .fact-value { font-size:9pt; font-weight:700; color:#20394f; margin-top:.8mm; }
-  .status-band { display:flex; align-items:center; gap:3mm; margin-top:2mm; padding:2mm 3mm; border:1px solid; border-left-width:1.6mm; }
-  .status-chip { display:inline-flex; align-items:center; gap:1.2mm; padding:.8mm 2.4mm; border-radius:10mm; background:#fff; border:1px solid; font-size:9pt; font-weight:800; white-space:nowrap; }
-  .trend { font-size:8.5pt; font-weight:700; color:var(--navy); white-space:nowrap; }
-  .status-reason { font-size:8pt; color:#344b5e; line-height:1.35; }
-  .tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:2.5mm; margin-top:2mm; }
-  .tile { border:1px solid var(--line); border-top:1mm solid var(--teal); padding:1.6mm 2.4mm; }
-  .tile-value { font-size:14pt; font-weight:800; color:var(--navy); margin-top:.6mm; font-variant-numeric:tabular-nums; }
-  .tile-hint { font-size:6.8pt; color:var(--muted); margin-top:.3mm; }
-  .critical { margin-top:2mm; border:1px solid #fecdca; background:#fef3f2; padding:1.8mm 3mm; }
-  .critical-title { color:#b42318; font-size:8pt; font-weight:800; letter-spacing:.3px; }
-  .critical ul { margin:1mm 0 0; padding-left:4.5mm; font-size:7.8pt; color:#344b5e; line-height:1.4; }
-  .section { margin-top:1.8mm; }
-  .section-heading { padding:1.35mm 3mm; background:#f0f5f7; border:1px solid var(--line); border-left:1.6mm solid var(--teal); color:var(--navy); font-size:9.5pt; font-weight:800; letter-spacing:.25px; display:flex; justify-content:space-between; align-items:center; }
-  .section-heading small { font-size:7pt; font-weight:400; color:var(--muted); letter-spacing:0; }
-  .panel { border:1px solid var(--line); border-top:0; padding:2mm 3mm; }
-  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:3mm; }
-  .chart { width:100%; height:auto; display:block; }
-  .tick { font-size:9px; fill:#5b6577; }
-  .end-label { font-size:9.5px; font-weight:700; fill:#263b4f; }
-  .legend { display:flex; flex-wrap:wrap; gap:1mm 4mm; font-size:7.4pt; color:#344b5e; margin-bottom:1mm; }
-  .legend i, .bar-head i, .key { display:inline-block; width:2.4mm; height:2.4mm; border-radius:.5mm; margin-right:1.2mm; vertical-align:-.2mm; }
-  .bars { display:flex; flex-direction:column; gap:2.2mm; }
-  .bar-head { display:flex; justify-content:space-between; gap:2mm; font-size:7.8pt; margin-bottom:.8mm; }
-  .bar-head b { color:var(--navy); }
-  .bar-head em { font-style:normal; color:var(--muted); font-size:7pt; margin-left:1mm; }
-  .bar-track { position:relative; height:2.6mm; background:#eef2f5; border-radius:.8mm; overflow:hidden; }
-  .bar-fill { height:100%; border-radius:.8mm; }
-  .bar-first, .first-key { position:absolute; top:0; width:2px; height:100%; background:rgba(38,59,79,.65); }
-  .first-key { position:static; display:inline-block; height:3mm; vertical-align:-.6mm; margin-right:1mm; }
-  .chart-note { font-size:6.8pt; color:var(--muted); margin-top:1mm; }
-  .timeline { display:flex; flex-direction:column; gap:1.8mm; }
-  .tl-row { display:grid; grid-template-columns:36mm 1fr; gap:2.5mm; align-items:center; }
-  .tl-label { font-size:7.8pt; min-width:0; }
-  .tl-label div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .tl-label small { display:block; font-size:6.4pt; color:var(--muted); }
-  .tl-track { position:relative; height:4mm; background:#f5f7f9; border-radius:.8mm; }
-  .tl-bar { position:absolute; top:.6mm; height:2.8mm; border-radius:.8mm; }
-  .tl-bar.ongoing { border-top-right-radius:0; border-bottom-right-radius:0; background-image:repeating-linear-gradient(45deg, rgba(255,255,255,.4) 0 1mm, transparent 1mm 2.2mm); }
-  .tl-today { position:absolute; top:-.6mm; width:1px; height:5.2mm; background:rgba(24,59,91,.75); }
-  .tl-axis { margin-top:-.6mm; }
-  .tl-scale { display:flex; justify-content:space-between; font-size:6.6pt; color:var(--muted); }
-  .table { width:100%; border-collapse:collapse; font-size:7.6pt; }
-  .table th, .table td { border:1px solid var(--line); padding:.9mm 1.8mm; text-align:left; vertical-align:middle; }
-  .table th { background:#edf4f5; color:#425a6e; font-size:6.6pt; font-weight:800; letter-spacing:.2px; }
-  .table tbody tr:nth-child(even) { background:#f7f9fa; }
-  .table.compact { margin-top:1.5mm; font-size:7.2pt; }
-  .right { text-align:right !important; }
-  .chip { display:inline-block; padding:.3mm 1.8mm; border:1px solid; border-radius:10mm; font-size:6.6pt; font-weight:800; letter-spacing:.2px; }
-  .narrative { border:1px solid var(--line); border-top:0; padding:2mm 3.5mm; font-size:8pt; line-height:1.45; color:#344b5e; }
-  .narrative h1, .narrative h2, .narrative h3 { color:var(--navy); margin:2.2mm 0 1mm; font-size:9.5pt; }
-  .narrative h1:first-child, .narrative h2:first-child, .narrative h3:first-child { margin-top:0; }
-  .narrative p { margin:0 0 1.4mm; }
-  .narrative ul, .narrative ol { margin:0 0 1.4mm; padding-left:5mm; }
-  .narrative table { border-collapse:collapse; width:100%; margin:1.5mm 0; }
-  .narrative th, .narrative td { border:1px solid var(--line); padding:1mm 1.5mm; text-align:left; }
-  .narrative th { background:#edf4f5; }
-  .empty { padding:4mm; text-align:center; font-size:7.8pt; color:var(--muted); }
-  .avoid-break { break-inside:avoid; }
-  .footer { margin-top:auto; padding-top:2mm; break-inside:avoid; }
-  .footer-inner { border-top:1px solid #d8e1e6; padding-top:1.2mm; display:flex; justify-content:space-between; flex-wrap:wrap; gap:1mm 4mm; font-size:6.8pt; color:var(--muted); }
-  .footer-center { width:100%; text-align:center; color:#526a7d; font-weight:700; letter-spacing:.25px; margin-top:.6mm; }
-  @page { size:A4; margin:0; }
-  @media print {
-    html, body { width:210mm; background:#fff; }
-    .sheet { margin:0; box-shadow:none; min-height:296mm; }
-    * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; }
-  }
-</style>
-</head>
-<body>
-<main class="sheet" aria-label="Patient health summary">
-  <header class="brand-row">
-    <div class="hospital-brand">
-      <div class="hospital-symbol" aria-hidden="true">+</div>
-      <div>
-        <div class="hospital-name">${esc(hospitalName.toUpperCase())}</div>
-        ${hosp.address ? `<div class="hospital-address">${esc(hosp.address)}</div>` : ""}
-      </div>
-    </div>
-    <img class="alive-logo" alt="AlivePost" src="${origin}/logo.png">
-  </header>
-
-  <section class="title-row">
-    <div>
-      <h1>PATIENT HEALTH SUMMARY</h1>
-      <p>Recovery progress, conditions and recommended actions</p>
-    </div>
-    <div class="meta">
-      <div class="meta-line"><span class="meta-label">REPORT NO.</span><span class="meta-value">${esc(reportNo)}</span></div>
-      <div class="meta-line"><span class="meta-label">GENERATED</span><span class="meta-value">${format(issuedOn, "dd MMMM yyyy, HH:mm")}</span></div>
-      ${helpline ? `<div class="meta-line"><span class="meta-label">24x7 HELPLINE</span><span class="meta-value">${esc(helpline)}</span></div>` : ""}
-    </div>
-  </section>
-
+  const bodyHtml = `
   <div class="facts">${facts}</div>
 
   <div class="status-band" style="border-color:${status.border};background:${status.bg}">
@@ -397,19 +279,21 @@ export function buildPatientSummaryHtml(summary: PatientSummary, patient: any, h
   ${narrative ? `<section class="section">
     <div class="section-heading">CLINICAL NARRATIVE</div>
     <div class="narrative">${narrative}</div>
-  </section>` : ""}
+  </section>` : ""}`;
 
-  <footer class="footer">
-    <div class="footer-inner">
-      <span>Prepared by AlivePost | ${format(issuedOn, "dd MMMM yyyy")}</span>
-      <span>Auto-generated summary — to be reviewed by the treating clinician.</span>
-      <span>alivepost.com</span>
-      <div class="footer-center">CONFIDENTIAL | PATIENT HEALTH RECORD</div>
-    </div>
-  </footer>
-</main>
-</body>
-</html>`;
+  return buildReportDocument({
+    documentTitle: `Patient Health Summary - ${patient?.name || "Patient"} - ${hospitalName}`,
+    ariaLabel: "Patient health summary",
+    reportTitle: "PATIENT HEALTH SUMMARY",
+    reportSubtitle: "Recovery progress, conditions and recommended actions",
+    reportNo,
+    issuedOn,
+    hospital: hosp,
+    bodyHtml,
+    extraCss: PATIENT_EXTRA_CSS,
+    footerDisclaimer: "Auto-generated summary — to be reviewed by the treating clinician.",
+    footerClassification: "CONFIDENTIAL | PATIENT HEALTH RECORD",
+  });
 }
 
 // Renders the report and opens the browser's print dialog (Save as PDF).

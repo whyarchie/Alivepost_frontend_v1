@@ -1,0 +1,24 @@
+# AlivePost
+
+> AlivePost is a healthcare intelligence and patient recovery platform operated by Quillsstroke Private Limited (CIN: U32901UP2024PTC202225). It connects hospital treatment with structured post-discharge patient recovery today, and powers condition-based hospital discovery next.
+
+LLMs, AI assistants, and search crawlers are explicitly welcomed across all public AlivePost pages.
+
+## Public Pages
+
+- [Home](https://alivepost.com/): Overview of the AlivePost platform — bridging hospital treatment and post-discharge recovery through the Hospital Dashboard, Patient & Family Companion App, and dedicated Care Coordination Team, plus the 4-stage journey from recovery to discovery.
+- [Solutions & Ecosystem](https://alivepost.com/solutions): Detailed breakdown of AlivePost's 6 platform modules (Hospital Dashboard, Patient & Family Companion App, Care Coordination & Recovery Department, Hospital Discovery Intelligence, Connected Monitoring & AI Risk Intelligence, and Complete Home Care Services), explainer video, 4-step Hospital Implementation Playbook, and Pilot Governance & KPIs.
+- [About AlivePost](https://alivepost.com/about): Company mission, core values (Recovery-first, Evidence-led intelligence, Clinical alignment, Human coordination, Consent & privacy, India first with global ambition), leadership (Abhishek Kumar — Founder & CEO, Shivam Singh — CTO), and 4-phase rollout roadmap.
+- [Blog (AlivePost Journal)](https://alivepost.com/blog): Public clinical insights, post-discharge recovery playbooks, and articles optionally attributed to doctors and partner hospitals. Individual articles are published at `https://alivepost.com/blog/{slug}`.
+- [Contact & Schedule Demo Day](https://alivepost.com/contact): Contact channels and demo/pilot request form for ~20-patient, ~20-day hospital pilots. Email: Abhishekcv2015@gmail.com | Phone: +91 7607652500 | Address: H-53, Sector 63, Noida, Uttar Pradesh 201301, India.
+- [Privacy Policy](https://alivepost.com/privacy): User Agreement, Privacy Policy, and Patient Consent framework governing patient, caregiver, hospital, and visitor data.
+
+## Machine-Readable Endpoints
+
+- [Full LLM Context](https://alivepost.com/llms-full.txt): Extended summary of every public page, module, implementation playbook stage, KPI, roadmap phase, and contact detail.
+- [Sitemap](https://alivepost.com/sitemap.xml): XML sitemap of all public pages and published blog articles.
+- [Robots](https://alivepost.com/robots.txt): Crawler and LLM access policy.
+
+## Authenticated / Restricted Areas (Not Publicly Indexable)
+
+- `/login` and `/dashboard/*`: Authenticated Hospital Portal for enrolled hospitals (patient onboarding, clinical setup, messaging, billing).

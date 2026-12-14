@@ -1,0 +1,118 @@
+# AlivePost — Complete Public Page Reference for LLMs
+
+AlivePost is a healthcare intelligence and patient recovery platform operated by **Quillsstroke Private Limited** (CIN: `U32901UP2024PTC202225`).
+Website: https://alivepost.com
+Tagline: *Recovery first. Discovery next.*
+
+---
+
+## 1. Home (`https://alivepost.com/`)
+
+- **Core Value Proposition**: Extends hospital care from treatment to complete recovery through structured post-discharge follow-up and human care coordination, and turns consented, documented recovery journeys into condition-based hospital discovery intelligence.
+- **Key Pillars**:
+  - Hospital Dashboard & Patient App
+  - Dedicated Care Coordination Team
+  - Recovery First · Discovery Next
+- **4-Stage Journey (`How it works`)**:
+  1. **Support recovery**: Help hospitals maintain a structured post-treatment connection through the AlivePost Recovery Program.
+  2. **Document experience**: Capture patient recovery journeys cleanly — including milestones, check-ins, and doctor follow-ups.
+  3. **Develop intelligence**: Turn documented, consented recovery records into structured, condition-specific hospital insights.
+  4. **Enable discovery**: Help tomorrow's patients discover hospitals with relevant, documented treatment and recovery experience.
+
+---
+
+## 2. Solutions & Ecosystem (`https://alivepost.com/solutions`)
+
+### Project Overview Video
+- Platform walkthrough video: https://youtu.be/gA98IsS3WEQ
+
+### Platform Modules (`#modules`)
+1. **Hospital Dashboard** (*Live Now*):
+   - Patient onboarding & recovery plan setup
+   - Condition-wise check-in question sets
+   - Call & reminder scheduling (meds, diet, exercise)
+   - Daily printable & digital doctor reports
+2. **Patient & Family Companion App** (*Live Now*):
+   - Daily recovery plan timeline (Day 1 to completion)
+   - Simple health check-in responses
+   - Medication, diet & activity reminders
+   - Chat / raise a concern with family participation
+3. **Care Coordination & Recovery Department** (*Live Now*):
+   - On-site AlivePost workspace & representative
+   - Manual & scheduled patient follow-up calls
+   - Concern triage & clinical escalation to doctors
+   - No HIS/HIMS dependency — minimal staff disruption
+4. **Hospital Discovery Intelligence** (*Next Phase*):
+   - Search hospitals by medical condition
+   - Documented recovery & follow-up summaries
+   - Consented patient recovery stories
+   - Verified, privacy-protected hospital insights
+5. **Connected Monitoring & AI Risk Intelligence** (*Future Development*):
+   - BP, glucose, weight, temp, SpO₂ & wearable sync
+   - Automated risk tiers (High Risk / At Risk / On Track)
+   - Unusual pattern & deviation detection
+   - Real-time vital alerts for hospital care teams
+6. **Complete Home Care Services** (*Future Ecosystem*):
+   - Prescription-based home medicine delivery
+   - Hospital-grade home equipment (bed, oxygen, wheelchair)
+   - Qualified home nursing care & daily support
+   - Doctor consultations and home visits
+
+### Hospital Implementation Playbook (`#playbook`)
+1. **Engage & align**: Meet doctors, nursing leadership, admins, and patients to design a hospital-specific rollout plan.
+2. **Demo Day & ~20-day pilot**: Run a hands-on platform walkthrough and validate value with ~20 patients over ~20 days.
+3. **On-site Recovery Department**: Set up an on-site AlivePost workstation with a dedicated team managing enrolment and daily triage.
+4. **Daily reports & scale**: Deliver structured daily reports for doctors, measure KPIs, and expand across departments (100+ patients).
+
+### Pilot Governance & KPIs
+- **Onboarding & Engagement — Patient Enrolment & Response Rate**: Tracks eligible patients enrolled before discharge and daily check-in/follow-up response rates.
+- **Clinical Execution — Adherence & Early Intervention**: Measures medication, diet, and activity adherence alongside timely escalation and clinical action on early warning concerns.
+- **Hospital & Doctor Value — Doctor Utility & Patient Experience**: Evaluates daily report usefulness, patient satisfaction feedback, and continuity prior to hospital-wide expansion.
+
+---
+
+## 3. About AlivePost (`https://alivepost.com/about`)
+
+- **Core Values**:
+  - **Recovery-first**: Structured guidance, daily follow-up, and hospital connection until recovery is complete.
+  - **Evidence-led intelligence**: Documented, consented recovery journeys converted into condition-specific hospital insights.
+  - **Clinical alignment**: Workflows reviewed alongside doctors and hospital care teams.
+  - **Human coordination**: Technology paired with a dedicated Care Coordination Team.
+  - **Consent & privacy**: Recovery records and patient stories inform discovery only with explicit patient consent and encryption.
+  - **India first, global ambition**: Starting with Indian hospitals and regional workflows while scaling globally.
+- **Leadership Team**:
+  - **Abhishek Kumar** — Founder & CEO
+  - **Shivam Singh** — CTO
+- **Roadmap**:
+  - **Phase 01 — India Foundation**: Establish hospital partnerships, deploy the Recovery Program on-site, and validate clinical workflows.
+  - **Phase 02 — Healthcare Intelligence**: Standardize recovery measurements across conditions and introduce discovery progressively with validated evidence.
+  - **Phase 03 — India Expansion**: Expand hospital networks, enrolled patients, and medical conditions across regions in India.
+  - **Phase 04 — Global Expansion**: Adapt to international clinical workflows and build condition-specific recovery intelligence worldwide.
+
+---
+
+## 4. Blog / AlivePost Journal (`https://alivepost.com/blog` & `https://alivepost.com/blog/{slug}`)
+
+- Public editorial section carrying rich-text articles, clinical guides, and patient recovery stories with inline visuals, cover/gallery images, and optional Doctor and Hospital attribution.
+- Publicly readable and searchable at `/blog` and `/blog/{slug}`.
+
+---
+
+## 5. Contact & Schedule Demo Day (`https://alivepost.com/contact`)
+
+- Purpose: Book a Demo Day or start a conversation about a ~20-patient, ~20-day hospital pilot with dedicated on-ground support.
+- **Email**: `Abhishekcv2015@gmail.com`
+- **Phone**: `+91 7607652500`
+- **HQ Address**: `H-53, Sector 63, Noida, Uttar Pradesh 201301, India`
+
+---
+
+## 6. Privacy Policy (`https://alivepost.com/privacy`)
+
+- Comprehensive User Agreement, Privacy Policy, and Patient Consent document (Last updated: December 2026) covering patients using the mobile app, authorized family caregivers, hospitals/clinics, healthcare professionals, and website visitors.
+
+---
+
+## 7. Non-Public Routes
+
+- `/login`, `/dashboard/*`, and `/api/*` are private authenticated endpoints/workspaces for enrolled hospitals and are disallowed from indexing in `robots.txt`.

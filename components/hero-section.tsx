@@ -122,7 +122,7 @@ export function HeroSection() {
           </div>
 
           {/* Floating live cards (illustrative UI) */}
-          <FloatingCard className="-left-4 top-[18%] hidden md:flex lg:-left-12" delay={1.1}>
+          {/* <FloatingCard className="-left-4 top-[18%] hidden md:flex lg:-left-12" delay={1.1}>
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
               <Stethoscope className="h-4 w-4" />
             </span>
@@ -130,9 +130,9 @@ export function HeroSection() {
               <p className="text-[13px] font-semibold text-[#0A1630]">Care team coordinated</p>
               <p className="text-xs text-slate-500">Update triaged · doctor notified</p>
             </div>
-          </FloatingCard>
+          </FloatingCard> */}
 
-          <FloatingCard className="-right-4 top-[42%] hidden md:flex lg:-right-12" delay={1.3}>
+          {/* <FloatingCard className="-right-4 top-[42%] hidden md:flex lg:-right-12" delay={1.3}>
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#7CC242]/15 text-[#4E8F1C]">
               <ClipboardCheck className="h-4 w-4" />
             </span>
@@ -150,7 +150,7 @@ export function HeroSection() {
               <p className="text-[13px] font-semibold text-[#0A1630]">Recovery check-in logged</p>
               <p className="text-xs text-slate-500">Patient App · Day 12 of 30</p>
             </div>
-          </FloatingCard>
+          </FloatingCard> */}
         </motion.div>
       </div>
     </section>

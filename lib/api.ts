@@ -19,7 +19,8 @@ async function apiFetch<T = any>(
   const json = await res.json();
 
   if (!res.ok) {
-    throw new Error(json.message || json.error || `Request failed (${res.status})`);
+    const firstZodError = Array.isArray(json.errors) ? json.errors[0]?.message : undefined;
+    throw new Error(json.message || firstZodError || json.error || `Request failed (${res.status})`);
   }
 
   return json;
@@ -870,5 +871,84 @@ export async function getChatAttachmentUrl(attachmentId: string) {
     success: boolean;
     data: { downloadUrl: string; expiresInSeconds: number };
   }>(`/chat/attachments/${attachmentId}/download-url`);
+}
+
+// ─── Blog (public read) ────────────────────────────────────────
+export interface BlogDoctorSummary {
+  id: number;
+  name: string;
+  username: string;
+  yoe: number;
+  about: string | null;
+  education: DoctorEducation[];
+  gender: DoctorGender;
+  specialization: {
+    id: number;
+    name: string;
+  };
+}
+
+export interface BlogHospitalSummary {
+  id: number;
+  name: string;
+  address: string;
+  helplineNumber: string;
+}
+
+export interface BlogPost {
+  id: number;
+  slug: string;
+  title: string;
+  summary: string;
+  content: string;
+  images: string[];
+  published: boolean;
+  publishedAt: string | null;
+  doctorId: number | null;
+  hospitalId: number | null;
+  doctor: BlogDoctorSummary | null;
+  hospital: BlogHospitalSummary | null;
+  authorRole: "ADMIN" | "HOSPITAL" | "DOCTOR";
+  authorId: number;
+  readingTimeMinutes: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BlogPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface BlogListResponse {
+  blogs: BlogPost[];
+  pagination: BlogPagination;
+}
+
+export async function getBlogPosts(params?: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  doctorId?: number;
+  hospitalId?: number;
+}) {
+  const query = new URLSearchParams();
+  if (params?.page) query.set("page", String(params.page));
+  if (params?.limit) query.set("limit", String(params.limit));
+  if (params?.search) query.set("search", params.search);
+  if (params?.doctorId) query.set("doctorId", String(params.doctorId));
+  if (params?.hospitalId) query.set("hospitalId", String(params.hospitalId));
+  const qs = query.toString();
+  return apiFetch<{ success: boolean; data: BlogListResponse }>(
+    `/blog${qs ? `?${qs}` : ""}`,
+  );
+}
+
+export async function getBlogPost(idOrSlug: string | number) {
+  return apiFetch<{ success: boolean; data: BlogPost }>(
+    `/blog/${encodeURIComponent(String(idOrSlug))}`,
+  );
 }
 

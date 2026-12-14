@@ -26,6 +26,7 @@ const columns = [
     title: "Company",
     links: [
       { name: "About AlivePost", href: "/about" },
+      { name: "Blog", href: "/blog" },
       { name: "Contact", href: "/contact" },
       { name: "Hospital login", href: "https://alivepost.com/login" },
     ],

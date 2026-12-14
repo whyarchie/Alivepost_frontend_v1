@@ -202,7 +202,12 @@ export default function RecoveredPatientsPage() {
                             </p>
                             <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
                               <Stethoscope className="h-3 w-3 shrink-0" />
-                              <span className="truncate">{cond.doctor?.name || "Unassigned doctor"}</span>
+                              <span className="truncate">
+                                {cond.doctor?.name || "Unassigned doctor"}
+                                {cond.doctor?.specialization?.name
+                                  ? ` · ${cond.doctor.specialization.name}`
+                                  : ""}
+                              </span>
                             </p>
                           </div>
                         ))

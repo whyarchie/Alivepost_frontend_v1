@@ -981,7 +981,7 @@ export default function PatientsPage() {
                                 <FormLabel>Doctor <span className="text-destructive">*</span></FormLabel>
                                 <FormControl>
                                   <Input
-                                    placeholder="Search doctor..."
+                                    placeholder="Search doctor by name or username..."
                                     required
                                     value={doctorSearch}
                                     onChange={(e) => {
@@ -996,11 +996,17 @@ export default function PatientsPage() {
                                   <SuggestionList
                                     loading={doctorQuery.isLoading}
                                     items={doctorQuery.data?.data}
-                                    emptyText="No doctors found."
+                                    emptyText="No linked doctors found."
                                     selectedValue={field.value}
                                     renderLabel={(d: any) => (
-                                      <span className="inline-flex items-center gap-2">
-                                        <Stethoscope className="h-3.5 w-3.5 text-muted-foreground" />{d.name}
+                                      <span className="flex min-w-0 items-center gap-2">
+                                        <Stethoscope className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                                        <span className="truncate font-medium">{d.name}</span>
+                                        {d.specialization?.name && (
+                                          <span className="truncate text-xs text-muted-foreground">
+                                            · {d.specialization.name}
+                                          </span>
+                                        )}
                                       </span>
                                     )}
                                     onSelect={(d: any) => {

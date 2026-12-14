@@ -229,7 +229,15 @@ export function ConditionCard({
           </Fact>
           <Fact label="Doctor">
             {c.doctor ? (
-              <span className="inline-flex items-center gap-1.5"><Stethoscope className="h-3.5 w-3.5 text-muted-foreground" />{c.doctor.name}</span>
+              <span className="inline-flex flex-wrap items-center gap-1.5">
+                <Stethoscope className="h-3.5 w-3.5 text-muted-foreground" />
+                <span>{c.doctor.name}</span>
+                {c.doctor.specialization?.name && (
+                  <span className="text-xs font-normal text-muted-foreground">
+                    · {c.doctor.specialization.name}
+                  </span>
+                )}
+              </span>
             ) : "—"}
           </Fact>
           <Fact label="Treatment window">

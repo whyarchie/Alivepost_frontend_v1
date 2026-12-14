@@ -447,23 +447,172 @@ export async function getMedicineById(id: number) {
   return apiFetch(`/medicine/id?id=${id}`);
 }
 
+// ─── Specialization ────────────────────────────────────────────
+export interface Specialization {
+  id: number;
+  name: string;
+  description: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export async function getAllSpecializations(): Promise<{
+  success: boolean;
+  data: Specialization[];
+}> {
+  return apiFetch("/specialization/all");
+}
+
+export async function searchSpecializations(name: string): Promise<{
+  success: boolean;
+  data: Specialization[];
+}> {
+  return apiFetch(`/specialization/search?name=${encodeURIComponent(name)}`);
+}
+
+export async function createSpecialization(data: {
+  name: string;
+  description?: string;
+}): Promise<{ success: boolean; data: Specialization }> {
+  return apiFetch("/specialization/create", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function getSpecializationById(id: number): Promise<{
+  success: boolean;
+  data: Specialization;
+}> {
+  return apiFetch(`/specialization/?id=${id}`);
+}
+
 // ─── Doctor ────────────────────────────────────────────────────
-export async function createDoctor(data: { name: string; username: string }) {
+export const DOCTOR_EDUCATION_VALUES = [
+  "MBBS",
+  "MD",
+  "MS",
+  "DM",
+  "MCH",
+  "DNB",
+  "BDS",
+  "MDS",
+  "BAMS",
+  "BHMS",
+  "BUMS",
+  "BPT",
+  "MPT",
+  "PHD",
+  "DIPLOMA",
+  "FELLOWSHIP",
+  "OTHER",
+] as const;
+
+export type DoctorEducation = (typeof DOCTOR_EDUCATION_VALUES)[number];
+export type DoctorGender = "MALE" | "FEMALE" | "OTHER";
+
+export interface Doctor {
+  id: number;
+  name: string;
+  username: string;
+  yoe: number;
+  about: string | null;
+  education: DoctorEducation[];
+  specializationId: number;
+  specialization: {
+    id: number;
+    name: string;
+    description: string | null;
+  };
+  gender: DoctorGender;
+  registrationNumber: string;
+  languages: string[];
+  consultationFee: number | null;
+  contactEmail: string;
+  contactNumber: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface DoctorDetails extends Doctor {
+  patientConditions?: {
+    patient: {
+      id: number;
+      name: string;
+    };
+  }[];
+}
+
+export interface CreateDoctorData {
+  name: string;
+  username: string;
+  password: string;
+  yoe: number;
+  about?: string;
+  education: DoctorEducation[];
+  specializationId: number;
+  gender: DoctorGender;
+  registrationNumber: string;
+  languages?: string[];
+  consultationFee?: number;
+  contactEmail: string;
+  contactNumber: string;
+}
+
+export interface AssignDoctorData {
+  doctorId?: number;
+  username?: string;
+  password: string;
+}
+
+export async function createDoctor(data: CreateDoctorData): Promise<{
+  success: boolean;
+  data: Doctor;
+}> {
   return apiFetch("/doctor/create", {
     method: "POST",
     body: JSON.stringify(data),
   });
 }
 
-export async function getAllDoctors() {
+export async function assignDoctor(data: AssignDoctorData): Promise<{
+  success: boolean;
+  data: Doctor;
+}> {
+  return apiFetch("/doctor/assign", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function removeDoctor(doctorId: number): Promise<{
+  success: boolean;
+  data: Doctor;
+}> {
+  return apiFetch("/doctor/remove", {
+    method: "DELETE",
+    body: JSON.stringify({ doctorId }),
+  });
+}
+
+export async function getAllDoctors(): Promise<{
+  success: boolean;
+  data: Doctor[];
+}> {
   return apiFetch(`/doctor/all`);
 }
 
-export async function searchDoctors(name: string) {
+export async function searchDoctors(name: string): Promise<{
+  success: boolean;
+  data: Doctor[];
+}> {
   return apiFetch(`/doctor/search?name=${encodeURIComponent(name)}`);
 }
 
-export async function getDoctorById(id: number) {
+export async function getDoctorById(id: number): Promise<{
+  success: boolean;
+  data: DoctorDetails;
+}> {
   return apiFetch(`/doctor/?id=${id}`);
 }
 

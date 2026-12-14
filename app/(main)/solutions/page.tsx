@@ -175,120 +175,137 @@ const statusStyles = {
   future: "bg-amber-50 text-amber-800 ring-1 ring-amber-200/80",
 } as const
 
+function ModuleDetailCard({ current, index }: { current: (typeof modules)[number]; index: number }) {
+  const Icon = current.icon
+  return (
+    <div className="relative min-w-0 overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-[#F2F7FF] via-white to-[#F4FAEE] p-6 sm:p-8 md:p-12 lg:min-h-[420px]">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#0496FD]/10 blur-3xl"
+      />
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={current.title}
+          role="tabpanel"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -14 }}
+          transition={{ duration: 0.35, ease: EASE }}
+          className="relative min-w-0"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0496FD] to-[#7CC242] text-white shadow-lg shadow-[#0496FD]/20 sm:h-14 sm:w-14">
+              <Icon className="h-6 w-6 sm:h-7 sm:w-7" />
+            </span>
+            <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", statusStyles[current.statusTone])}>
+              {current.status}
+            </span>
+          </div>
+          <p className="mt-6 text-sm font-medium text-slate-400 sm:mt-8">
+            Module {String(index + 1).padStart(2, "0")} / {String(modules.length).padStart(2, "0")}
+          </p>
+          <h3 className="font-display mt-2 text-2xl font-semibold tracking-[-0.03em] text-[#0A1630] sm:text-3xl md:text-4xl">
+            {current.title}
+          </h3>
+          <p className="mt-3 max-w-xl text-base leading-relaxed text-slate-600 sm:mt-4 sm:text-lg">{current.description}</p>
+
+          <ul className="mt-6 grid gap-3 sm:mt-8 sm:grid-cols-2">
+            {current.features.map((f, i) => (
+              <motion.li
+                key={f}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 + i * 0.06, duration: 0.4, ease: EASE }}
+                className="flex items-start gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm ring-1 ring-slate-200/80 sm:items-center sm:py-3.5"
+              >
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#7CC242]/15 text-[#4E8F1C] sm:mt-0">
+                  <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                </span>
+                <span className="min-w-0 text-sm font-medium text-[#0A1630] sm:text-[15px]">{f}</span>
+              </motion.li>
+            ))}
+          </ul>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  )
+}
+
 function ModuleExplorer() {
   const [active, setActive] = useState(0)
   const current = modules[active]
-  const Icon = current.icon
 
   return (
-    <div className="mt-16 grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      {/* Module list */}
-      <div role="tablist" aria-orientation="vertical" className="flex flex-col gap-2">
+    <div className="mt-10 grid min-w-0 grid-cols-1 gap-4 lg:mt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      {/* Module list (accordion inline detail on mobile, selector list on desktop) */}
+      <div role="tablist" aria-orientation="vertical" className="flex min-w-0 flex-col gap-2.5">
         {modules.map((m, i) => {
           const MIcon = m.icon
           const isActive = i === active
           return (
-            <button
-              key={m.title}
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => setActive(i)}
-              className={cn(
-                "group relative flex items-center gap-4 overflow-hidden rounded-2xl border px-4 py-4 text-left transition-all duration-300",
-                isActive
-                  ? "border-[#0A1630] bg-[#0A1630] text-white shadow-[0_20px_40px_-20px_rgba(10,22,48,0.6)]"
-                  : "border-slate-200/80 bg-white text-[#0A1630] hover:border-slate-300"
-              )}
-            >
-              <span
+            <div key={m.title} className="min-w-0 space-y-2.5">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActive(i)}
                 className={cn(
-                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors",
-                  isActive ? "bg-white/10 text-[#7CC242]" : "bg-[#F2F7FF] text-[#0496FD]"
+                  "group relative flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-2xl border px-3.5 py-3.5 text-left transition-all duration-300 sm:gap-4 sm:px-4 sm:py-4",
+                  isActive
+                    ? "border-[#0A1630] bg-[#0A1630] text-white shadow-[0_20px_40px_-20px_rgba(10,22,48,0.6)]"
+                    : "border-slate-200/80 bg-white text-[#0A1630] hover:border-slate-300"
                 )}
               >
-                <MIcon className="h-5 w-5" />
-              </span>
-              <span className="flex-1 min-w-0">
-                <span className="flex items-center gap-2">
-                  <span className={cn("text-xs font-medium", isActive ? "text-white/50" : "text-slate-400")}>
-                    {String(i + 1).padStart(2, "0")}
+                <span
+                  className={cn(
+                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors",
+                    isActive ? "bg-white/10 text-[#7CC242]" : "bg-[#F2F7FF] text-[#0496FD]"
+                  )}
+                >
+                  <MIcon className="h-5 w-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className={cn("text-xs font-medium", isActive ? "text-white/50" : "text-slate-400")}>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                        isActive ? "bg-white/15 text-white" : statusStyles[m.statusTone]
+                      )}
+                    >
+                      {m.status}
+                    </span>
                   </span>
-                  <span
-                    className={cn(
-                      "rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                      isActive ? "bg-white/15 text-white" : statusStyles[m.statusTone]
-                    )}
-                  >
-                    {m.status}
+                  <span className="font-display mt-0.5 block text-base font-semibold leading-snug tracking-[-0.01em] sm:text-[17px]">
+                    {m.title}
                   </span>
                 </span>
-                <span className="font-display mt-0.5 block truncate text-[17px] font-semibold tracking-[-0.01em]">
-                  {m.title}
-                </span>
-              </span>
-              <ArrowRight
-                className={cn(
-                  "h-4 w-4 shrink-0 transition-all",
-                  isActive
-                    ? "translate-x-0 opacity-100"
-                    : "-translate-x-2 opacity-0 group-hover:translate-x-0 group-hover:opacity-60"
-                )}
-              />
-            </button>
+                <ArrowRight
+                  className={cn(
+                    "h-4 w-4 shrink-0 transition-all",
+                    isActive
+                      ? "rotate-90 opacity-100 lg:rotate-0 lg:translate-x-0"
+                      : "-translate-x-2 opacity-0 group-hover:translate-x-0 group-hover:opacity-60"
+                  )}
+                />
+              </button>
+
+              {/* Inline expanded detail on mobile & tablet */}
+              {isActive && (
+                <div className="lg:hidden">
+                  <ModuleDetailCard current={m} index={i} />
+                </div>
+              )}
+            </div>
           )
         })}
       </div>
 
-      {/* Detail panel */}
-      <div className="relative min-h-[420px] overflow-hidden rounded-3xl border border-slate-200/80 bg-gradient-to-br from-[#F2F7FF] via-white to-[#F4FAEE] p-8 md:p-12">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#0496FD]/10 blur-3xl"
-        />
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={current.title}
-            role="tabpanel"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -14 }}
-            transition={{ duration: 0.35, ease: EASE }}
-            className="relative"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0496FD] to-[#7CC242] text-white shadow-lg shadow-[#0496FD]/20">
-                <Icon className="h-7 w-7" />
-              </span>
-              <span className={cn("rounded-full px-3 py-1 text-xs font-semibold", statusStyles[current.statusTone])}>
-                {current.status}
-              </span>
-            </div>
-            <p className="mt-8 text-sm font-medium text-slate-400">
-              Module {String(active + 1).padStart(2, "0")} / {String(modules.length).padStart(2, "0")}
-            </p>
-            <h3 className="font-display mt-2 text-3xl font-semibold tracking-[-0.03em] text-[#0A1630] md:text-4xl">
-              {current.title}
-            </h3>
-            <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-600">{current.description}</p>
-
-            <ul className="mt-8 grid gap-3 sm:grid-cols-2">
-              {current.features.map((f, i) => (
-                <motion.li
-                  key={f}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.1 + i * 0.06, duration: 0.4, ease: EASE }}
-                  className="flex items-center gap-3 rounded-2xl bg-white px-4 py-3.5 shadow-sm ring-1 ring-slate-200/80"
-                >
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#7CC242]/15 text-[#4E8F1C]">
-                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                  </span>
-                  <span className="text-[15px] font-medium text-[#0A1630]">{f}</span>
-                </motion.li>
-              ))}
-            </ul>
-          </motion.div>
-        </AnimatePresence>
+      {/* Desktop detail panel */}
+      <div className="hidden min-w-0 lg:block">
+        <ModuleDetailCard current={current} index={active} />
       </div>
     </div>
   )
@@ -296,7 +313,7 @@ function ModuleExplorer() {
 
 export default function Solutions() {
   return (
-    <div className="relative bg-white">
+    <div className="relative overflow-x-clip bg-white">
       <PageHero
         eyebrow="Solutions & Ecosystem"
         title={
@@ -319,7 +336,7 @@ export default function Solutions() {
       </PageHero>
 
       {/* Project Explainer Video */}
-      <section id="overview" className="scroll-mt-24 border-b border-slate-100 bg-white px-6 py-20 md:py-28">
+      <section id="overview" className="scroll-mt-24 border-b border-slate-100 bg-white px-4 py-16 sm:px-6 md:py-28">
         <div className="mx-auto max-w-5xl">
           <SectionHeading
             eyebrow="Project overview"
@@ -371,7 +388,7 @@ export default function Solutions() {
       </section>
 
       {/* Modules */}
-      <section id="modules" className="scroll-mt-24 px-6 py-28 md:py-36">
+      <section id="modules" className="scroll-mt-24 px-4 py-16 sm:px-6 md:py-36">
         <div className="mx-auto max-w-6xl">
           <SectionHeading
             eyebrow="Platform modules"
@@ -383,7 +400,7 @@ export default function Solutions() {
       </section>
 
       {/* Implementation Playbook */}
-      <section id="playbook" className="scroll-mt-24 relative isolate overflow-hidden bg-[#07122A] px-6 py-28 md:py-36">
+      <section id="playbook" className="scroll-mt-24 relative isolate overflow-hidden bg-[#07122A] px-4 py-16 sm:px-6 md:py-36">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
           <div className="bg-line-grid-dark absolute inset-0 [mask-image:radial-gradient(ellipse_60%_60%_at_50%_0%,black,transparent)]" />
           <div className="absolute left-1/2 top-0 h-[420px] w-[820px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#0496FD]/25 blur-[140px]" />
@@ -431,14 +448,14 @@ export default function Solutions() {
       </section>
 
       {/* Pilot Governance & KPIs */}
-      <section className="bg-[#F7F9FC] px-6 py-28 md:py-36">
+      <section className="bg-[#F7F9FC] px-4 py-16 sm:px-6 md:py-36">
         <div className="mx-auto max-w-6xl">
           <SectionHeading
             eyebrow="Pilot governance & KPIs"
             title="Start small with ~20 patients. Measure everything."
             description="Every hospital rollout begins with a focused ~20-day pilot evaluated jointly across clear operational and clinical indicators."
           />
-          <div className="mt-16 grid gap-4 md:grid-cols-3">
+          <div className="mt-10 grid gap-4 md:mt-16 md:grid-cols-3">
             {kpiGroups.map((item, i) => {
               const Icon = item.icon
               return (
@@ -448,7 +465,7 @@ export default function Solutions() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-80px" }}
                   transition={{ duration: 0.7, ease: EASE, delay: i * 0.12 }}
-                  className="group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-8 transition-shadow duration-500 hover:shadow-[0_30px_60px_-30px_rgba(11,46,107,0.25)]"
+                  className="group relative overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-6 transition-shadow duration-500 hover:shadow-[0_30px_60px_-30px_rgba(11,46,107,0.25)] sm:p-8"
                 >
                   <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F2F7FF] text-[#0496FD]">
                     <Icon className="h-6 w-6" />

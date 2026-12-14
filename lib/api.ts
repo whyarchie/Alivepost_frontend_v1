@@ -895,6 +895,19 @@ export interface BlogHospitalSummary {
   helplineNumber: string;
 }
 
+export type DiseaseType = "CHRONIC" | "ACUTE";
+
+export interface BlogDiseaseSummary {
+  id: number;
+  name: string;
+  type: DiseaseType;
+  description: string | null;
+}
+
+export interface BlogDiseaseFacet extends BlogDiseaseSummary {
+  postCount: number;
+}
+
 export interface BlogPost {
   id: number;
   slug: string;
@@ -906,8 +919,10 @@ export interface BlogPost {
   publishedAt: string | null;
   doctorId: number | null;
   hospitalId: number | null;
+  diseaseId: number | null;
   doctor: BlogDoctorSummary | null;
   hospital: BlogHospitalSummary | null;
+  disease: BlogDiseaseSummary | null;
   authorRole: "ADMIN" | "HOSPITAL" | "DOCTOR";
   authorId: number;
   readingTimeMinutes: number;
@@ -933,6 +948,8 @@ export async function getBlogPosts(params?: {
   search?: string;
   doctorId?: number;
   hospitalId?: number;
+  diseaseId?: number;
+  diseaseType?: DiseaseType;
 }) {
   const query = new URLSearchParams();
   if (params?.page) query.set("page", String(params.page));
@@ -940,9 +957,17 @@ export async function getBlogPosts(params?: {
   if (params?.search) query.set("search", params.search);
   if (params?.doctorId) query.set("doctorId", String(params.doctorId));
   if (params?.hospitalId) query.set("hospitalId", String(params.hospitalId));
+  if (params?.diseaseId) query.set("diseaseId", String(params.diseaseId));
+  if (params?.diseaseType) query.set("diseaseType", params.diseaseType);
   const qs = query.toString();
   return apiFetch<{ success: boolean; data: BlogListResponse }>(
     `/blog${qs ? `?${qs}` : ""}`,
+  );
+}
+
+export async function getBlogDiseases() {
+  return apiFetch<{ success: boolean; data: BlogDiseaseFacet[] }>(
+    "/blog/diseases",
   );
 }
 

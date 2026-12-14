@@ -10,6 +10,7 @@ import {
   Building2,
   Calendar,
   Clock,
+  HeartPulse,
   MapPin,
   Phone,
   Stethoscope,
@@ -111,6 +112,18 @@ export default function BlogArticlePage() {
               <Clock className="h-3.5 w-3.5 text-[#7CC242]" />
               {post.readingTimeMinutes} min read
             </span>
+            {post.disease && (
+              <Link
+                href={`/blog?diseaseId=${post.disease.id}`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#7CC242]/35 bg-[#F1F8E9] px-3 py-1 text-xs font-semibold text-[#356812] transition-colors hover:bg-[#E5F2D6]"
+              >
+                <HeartPulse className="h-3.5 w-3.5 text-[#5FA329]" />
+                {post.disease.name}
+                <span className="rounded-full bg-white/80 px-1.5 py-0.2 text-[10px] font-medium uppercase tracking-wide text-[#4E8F1C]">
+                  {post.disease.type === "CHRONIC" ? "Chronic" : "Acute"}
+                </span>
+              </Link>
+            )}
           </div>
 
           <h1 className="font-display mt-4 text-3xl font-semibold leading-[1.08] tracking-[-0.035em] text-[#0A1630] sm:text-4xl md:text-5xl">
@@ -121,8 +134,37 @@ export default function BlogArticlePage() {
             {post.summary}
           </p>
 
-          {(post.doctor || post.hospital) && (
+          {(post.disease || post.doctor || post.hospital) && (
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              {post.disease && (
+                <Link
+                  href={`/blog?diseaseId=${post.disease.id}`}
+                  className="group flex items-start gap-3.5 rounded-2xl border border-[#7CC242]/30 bg-white p-4 shadow-xs transition-colors hover:border-[#7CC242] sm:col-span-2"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F1F8E9] text-[#5FA329]">
+                    <HeartPulse className="h-5 w-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                        Condition Classification
+                      </p>
+                      <span className="rounded-full bg-[#F1F8E9] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#356812]">
+                        {post.disease.type === "CHRONIC" ? "Chronic" : "Acute"}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-sm font-semibold text-[#0A1630] group-hover:text-[#356812]">
+                      {post.disease.name}
+                    </p>
+                    {post.disease.description && (
+                      <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
+                        {post.disease.description}
+                      </p>
+                    )}
+                  </div>
+                </Link>
+              )}
+
               {post.doctor && (
                 <div className="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#0496FD]">

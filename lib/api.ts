@@ -841,6 +841,128 @@ export async function getPublicHospitalProfile(identifier: string): Promise<{
   return apiFetch(`/hospital/public/${encodeURIComponent(identifier)}`);
 }
 
+// ─── Hospital Appointment Bookings ─────────────────────────────
+export type BookingTimeSlot = "MORNING" | "AFTERNOON" | "EVENING";
+export type BookingStatus = "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED";
+
+export interface CreateHospitalBookingPayload {
+  patientName: string;
+  mobileNumber: string;
+  doctorId?: number | null;
+  preferredDate: string;
+  timeSlot: BookingTimeSlot;
+  reason?: string | null;
+}
+
+export interface PublicBookingConfirmation {
+  id: number;
+  bookingCode: string;
+  preferredDate: string;
+  timeSlot: BookingTimeSlot;
+  reason: string | null;
+  status: BookingStatus;
+  createdAt: string;
+  doctor: {
+    id: number;
+    name: string;
+    username: string;
+  } | null;
+  hospital: {
+    id: number;
+    name: string;
+    userId: string;
+    helplineNumber: string;
+    address: string;
+  };
+}
+
+export interface HospitalBookingItem {
+  id: number;
+  bookingCode: string;
+  hospitalId: number;
+  doctorId: number | null;
+  patientId: number | null;
+  patientName: string;
+  mobileNumber: string;
+  preferredDate: string;
+  timeSlot: BookingTimeSlot;
+  reason: string | null;
+  status: BookingStatus;
+  hospitalNotes: string | null;
+  createdAt: string;
+  updatedAt: string;
+  doctor: {
+    id: number;
+    name: string;
+    username: string;
+    specialization: {
+      id: number;
+      name: string;
+    };
+  } | null;
+  patient: {
+    id: number;
+    name: string;
+    mobileNumber: string;
+  } | null;
+}
+
+export interface HospitalBookingListResponse {
+  bookings: HospitalBookingItem[];
+  counts: {
+    all: number;
+    pending: number;
+    confirmed: number;
+    completed: number;
+    cancelled: number;
+  };
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}
+
+export async function createPublicHospitalBooking(
+  identifier: string,
+  payload: CreateHospitalBookingPayload,
+): Promise<{ success: boolean; data: PublicBookingConfirmation }> {
+  return apiFetch(`/hospital/public/${encodeURIComponent(identifier)}/bookings`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function listHospitalBookings(params?: {
+  status?: BookingStatus | "ALL";
+  doctorId?: number;
+  date?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}): Promise<{ success: boolean; data: HospitalBookingListResponse }> {
+  const qs = new URLSearchParams();
+  if (params?.status) qs.set("status", params.status);
+  if (params?.doctorId) qs.set("doctorId", String(params.doctorId));
+  if (params?.date) qs.set("date", params.date);
+  if (params?.search) qs.set("search", params.search);
+  if (params?.page) qs.set("page", String(params.page));
+  if (params?.limit) qs.set("limit", String(params.limit));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return apiFetch(`/hospital/bookings${suffix}`);
+}
+
+export async function updateHospitalBookingStatus(
+  bookingId: number,
+  payload: { status: BookingStatus; hospitalNotes?: string | null },
+): Promise<{ success: boolean; data: HospitalBookingItem }> {
+  return apiFetch(`/hospital/bookings/${bookingId}/status`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
 export async function listDoctorVideos(params?: {
   doctorId?: number;
   hospitalId?: number;

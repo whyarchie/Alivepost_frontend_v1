@@ -12,6 +12,7 @@ import {
   BookOpen,
   Building2,
   Calendar,
+  CalendarCheck,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -224,21 +225,35 @@ export default function PublicHospitalProfilePage() {
                 </div>
               </div>
 
-              {hospital.helplineNumber && (
-                <a
-                  href={buildTelUrl(hospital.helplineNumber)}
-                  className="group shrink-0 rounded-2xl border border-slate-200 bg-[#F7F9FC] px-5 py-3.5 text-left transition-colors hover:border-[#5FA329]/50 hover:bg-[#F1F8E9]/40 md:text-right"
-                  title="Call hospital helpline"
+              <div className="flex flex-col items-start gap-3 md:items-end">
+                <Button
+                  asChild
+                  className="h-11 rounded-full bg-[#0A1630] px-6 text-sm font-semibold text-white shadow-sm hover:bg-[#0B2E6B]"
                 >
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
-                    24/7 Helpline
-                  </p>
-                  <p className="mt-1 inline-flex items-center gap-1.5 font-display text-xl font-semibold text-[#0A1630] group-hover:text-[#356812]">
-                    <Phone className="h-4 w-4 text-[#5FA329]" />
-                    {hospital.helplineNumber}
-                  </p>
-                </a>
-              )}
+                  <Link
+                    href={`/hospital/${encodeURIComponent(hospital.userId || String(hospital.id))}/book`}
+                  >
+                    <CalendarCheck className="mr-2 h-4 w-4 text-[#7CC242]" />
+                    Book Appointment
+                  </Link>
+                </Button>
+
+                {hospital.helplineNumber && (
+                  <a
+                    href={buildTelUrl(hospital.helplineNumber)}
+                    className="group shrink-0 rounded-2xl border border-slate-200 bg-[#F7F9FC] px-5 py-3 text-left transition-colors hover:border-[#5FA329]/50 hover:bg-[#F1F8E9]/40 md:text-right"
+                    title="Call hospital helpline"
+                  >
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                      24/7 Helpline
+                    </p>
+                    <p className="mt-1 inline-flex items-center gap-1.5 font-display text-lg font-semibold text-[#0A1630] group-hover:text-[#356812]">
+                      <Phone className="h-4 w-4 text-[#5FA329]" />
+                      {hospital.helplineNumber}
+                    </p>
+                  </a>
+                )}
+              </div>
             </div>
 
             {/* Metadata strip */}
@@ -525,10 +540,9 @@ export default function PublicHospitalProfilePage() {
             ) : (
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 {hospital.doctors.map((doc) => (
-                  <Link
+                  <div
                     key={doc.id}
-                    href={`/doctor/${encodeURIComponent(doc.username)}`}
-                    className="group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-[#F7F9FC]/60 p-5 transition-all hover:-translate-y-0.5 hover:border-[#0496FD]/50 hover:bg-white"
+                    className="group flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-[#F7F9FC]/60 p-5 transition-all hover:border-[#0496FD]/50 hover:bg-white"
                   >
                     <div>
                       <div className="flex items-start gap-3.5">
@@ -537,9 +551,12 @@ export default function PublicHospitalProfilePage() {
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h3 className="font-display truncate text-base font-semibold text-[#0A1630] group-hover:text-[#0496FD]">
+                            <Link
+                              href={`/doctor/${encodeURIComponent(doc.username)}`}
+                              className="font-display truncate text-base font-semibold text-[#0A1630] hover:text-[#0496FD] hover:underline"
+                            >
                               {doc.name}
-                            </h3>
+                            </Link>
                             <span className="rounded-full bg-[#EEF4FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0B2E6B]">
                               {doc.specialization.name}
                             </span>
@@ -579,12 +596,29 @@ export default function PublicHospitalProfilePage() {
                         )}
                       </div>
 
-                      <span className="inline-flex items-center gap-1 font-semibold text-[#0496FD]">
-                        View profile
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                      </span>
+                      <div className="flex items-center gap-3">
+                        <Link
+                          href={`/doctor/${encodeURIComponent(doc.username)}`}
+                          className="inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-[#0496FD]"
+                        >
+                          Profile
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                        <Button
+                          asChild
+                          size="sm"
+                          className="h-7 rounded-full bg-[#0A1630] px-3 text-[11px] font-semibold text-white hover:bg-[#0B2E6B]"
+                        >
+                          <Link
+                            href={`/hospital/${encodeURIComponent(hospital.userId || String(hospital.id))}/book?doctorId=${doc.id}`}
+                          >
+                            <CalendarCheck className="mr-1 h-3 w-3 text-[#7CC242]" />
+                            Book
+                          </Link>
+                        </Button>
+                      </div>
                     </div>
-                  </Link>
+                  </div>
                 ))}
               </div>
             )}

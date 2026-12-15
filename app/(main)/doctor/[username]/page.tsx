@@ -12,6 +12,7 @@ import {
   BookOpen,
   Building2,
   Calendar,
+  CalendarCheck,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -232,17 +233,33 @@ export default function PublicDoctorProfilePage() {
                 </div>
               </div>
 
-              {doctor.consultationFee !== null && (
-                <div className="shrink-0 rounded-2xl border border-slate-200 bg-[#F7F9FC] px-5 py-3.5 text-left md:text-right">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
-                    Consultation Fee
-                  </p>
-                  <p className="mt-1 inline-flex items-center gap-1 font-display text-2xl font-semibold text-[#0A1630]">
-                    <IndianRupee className="h-5 w-5 text-[#0496FD]" />
-                    {doctor.consultationFee.toLocaleString("en-IN")}
-                  </p>
-                </div>
-              )}
+              <div className="flex flex-col items-start gap-3 md:items-end">
+                {doctor.hospitals.length > 0 && (
+                  <Button
+                    asChild
+                    className="h-11 rounded-full bg-[#0A1630] px-6 text-sm font-semibold text-white shadow-sm hover:bg-[#0B2E6B]"
+                  >
+                    <Link
+                      href={`/doctor/${encodeURIComponent(doctor.username)}/book`}
+                    >
+                      <CalendarCheck className="mr-2 h-4 w-4 text-[#7CC242]" />
+                      Book Appointment
+                    </Link>
+                  </Button>
+                )}
+
+                {doctor.consultationFee !== null && (
+                  <div className="shrink-0 rounded-2xl border border-slate-200 bg-[#F7F9FC] px-5 py-3 text-left md:text-right">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
+                      Consultation Fee
+                    </p>
+                    <p className="mt-1 inline-flex items-center gap-1 font-display text-2xl font-semibold text-[#0A1630]">
+                      <IndianRupee className="h-5 w-5 text-[#0496FD]" />
+                      {doctor.consultationFee.toLocaleString("en-IN")}
+                    </p>
+                  </div>
+                )}
+              </div>
             </div>
 
             {doctor.about && (
@@ -726,6 +743,20 @@ export default function PublicDoctorProfilePage() {
                           Helpline: {hospital.helplineNumber}
                         </a>
                       )}
+                      <div className="mt-3 pt-2 border-t border-slate-200/70">
+                        <Button
+                          asChild
+                          size="sm"
+                          className="h-7 rounded-full bg-[#0A1630] px-3 text-[11px] font-semibold text-white hover:bg-[#0B2E6B]"
+                        >
+                          <Link
+                            href={`/doctor/${encodeURIComponent(doctor.username)}/book?hospitalId=${hospital.id}`}
+                          >
+                            <CalendarCheck className="mr-1 h-3 w-3 text-[#7CC242]" />
+                            Book with {doctor.name}
+                          </Link>
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 ))}

@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect } from "react"
 import Link from "next/link"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -109,6 +110,18 @@ export default function CreatePatient() {
             idNumber: "",
         },
     })
+
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search)
+        const prefillName = params.get("name")?.trim()
+        const prefillMobile = params.get("mobile")?.trim()
+        if (prefillName && !form.getValues("name")) {
+            form.setValue("name", prefillName)
+        }
+        if (prefillMobile && !form.getValues("mobileNumber")) {
+            form.setValue("mobileNumber", prefillMobile)
+        }
+    }, [form])
 
     const mutation = useMutation({
         mutationFn: (values: z.infer<typeof formSchema>) =>

@@ -13,6 +13,7 @@ import {
   Eye,
   EyeOff,
   FileBadge2,
+  Film,
   IndianRupee,
   Languages,
   Link2,
@@ -1099,11 +1100,13 @@ export function DoctorDetailDialog({
   doctorId,
   open,
   onOpenChange,
+  onRequestVideos,
   onRequestUnlink,
 }: {
   doctorId: number | null
   open: boolean
   onOpenChange: (open: boolean) => void
+  onRequestVideos?: (doctor: Doctor) => void
   onRequestUnlink: (doctor: Doctor) => void
 }) {
   const query = useQuery({
@@ -1278,18 +1281,34 @@ export function DoctorDetailDialog({
 
         <div className="flex flex-col-reverse gap-2 border-t border-border bg-brand-mist/60 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           {doc ? (
-            <Button
-              type="button"
-              variant="outline"
-              className="rounded-xl border-red-200 bg-white text-red-600 hover:bg-red-50 hover:text-red-700"
-              onClick={() => {
-                onOpenChange(false)
-                onRequestUnlink(doc)
-              }}
-            >
-              <Unlink className="mr-1.5 h-3.5 w-3.5" />
-              Unlink from hospital
-            </Button>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-xl border-red-200 bg-white text-red-600 hover:bg-red-50 hover:text-red-700"
+                onClick={() => {
+                  onOpenChange(false)
+                  onRequestUnlink(doc)
+                }}
+              >
+                <Unlink className="mr-1.5 h-3.5 w-3.5" />
+                Unlink from hospital
+              </Button>
+              {onRequestVideos && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="rounded-xl bg-white"
+                  onClick={() => {
+                    onOpenChange(false)
+                    onRequestVideos(doc)
+                  }}
+                >
+                  <Film className="mr-1.5 h-3.5 w-3.5 text-brand-blue" />
+                  Health Tip Videos
+                </Button>
+              )}
+            </div>
           ) : (
             <span />
           )}

@@ -648,6 +648,84 @@ export interface PublicDoctorBlogSummary {
   } | null;
 }
 
+export type DoctorVideoSource = "UPLOAD" | "LINK";
+
+export interface PublicDoctorVideoSummary {
+  id: number;
+  title: string;
+  description: string | null;
+  topic: string | null;
+  sourceType: DoctorVideoSource;
+  videoUrl: string;
+  thumbnailUrl: string | null;
+  durationSec: number | null;
+  hospitalId?: number | null;
+  hospital?: {
+    id: number;
+    name: string;
+  } | null;
+  diseaseId: number | null;
+  disease: {
+    id: number;
+    name: string;
+    type: "CHRONIC" | "ACUTE";
+  } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DoctorVideoItem extends PublicDoctorVideoSummary {
+  doctorId: number;
+  published: boolean;
+  uploadedByRole: "ADMIN" | "HOSPITAL" | "DOCTOR";
+  uploadedById: number;
+  doctor: {
+    id: number;
+    name: string;
+    username: string;
+    specialization: {
+      id: number;
+      name: string;
+    };
+  };
+}
+
+export interface DoctorVideoCreatePayload {
+  doctorId?: number;
+  hospitalId?: number | null;
+  diseaseId?: number | null;
+  title: string;
+  description?: string | null;
+  topic?: string | null;
+  sourceType: DoctorVideoSource;
+  videoUrl: string;
+  thumbnailUrl?: string | null;
+  durationSec?: number | null;
+  published?: boolean;
+}
+
+export interface DoctorVideoUpdatePayload {
+  hospitalId?: number | null;
+  diseaseId?: number | null;
+  title?: string;
+  description?: string | null;
+  topic?: string | null;
+  sourceType?: DoctorVideoSource;
+  videoUrl?: string;
+  thumbnailUrl?: string | null;
+  durationSec?: number | null;
+  published?: boolean;
+}
+
+export interface UploadedDoctorVideo {
+  id: string;
+  doctorId: number;
+  url: string;
+  fileName: string;
+  mimeType: string;
+  byteSize: number;
+}
+
 export interface PublicDoctorProfile extends Doctor {
   hospitals: PublicDoctorHospitalSummary[];
   stats: {
@@ -659,6 +737,7 @@ export interface PublicDoctorProfile extends Doctor {
   curedConditions: PublicDoctorConditionSummary[];
   treatedConditions: Array<PublicDoctorConditionSummary & { totalCount: number }>;
   blogPosts: PublicDoctorBlogSummary[];
+  videos?: PublicDoctorVideoSummary[];
 }
 
 export async function getPublicDoctorProfile(username: string): Promise<{
@@ -666,6 +745,183 @@ export async function getPublicDoctorProfile(username: string): Promise<{
   data: PublicDoctorProfile;
 }> {
   return apiFetch(`/doctor/${encodeURIComponent(username)}`);
+}
+
+export async function listDoctorVideos(params?: {
+  doctorId?: number;
+  hospitalId?: number;
+  published?: "true" | "false" | "all";
+  search?: string;
+}): Promise<{ success: boolean; data: DoctorVideoItem[] }> {
+  const qs = new URLSearchParams();
+  if (params?.doctorId) qs.set("doctorId", String(params.doctorId));
+  if (params?.hospitalId) qs.set("hospitalId", String(params.hospitalId));
+  if (params?.published) qs.set("published", params.published);
+  if (params?.search) qs.set("search", params.search);
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return apiFetch(`/doctor/videos${suffix}`);
+}
+
+export async function createDoctorVideo(
+  payload: DoctorVideoCreatePayload,
+): Promise<{ success: boolean; data: DoctorVideoItem }> {
+  return apiFetch(`/doctor/videos`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateDoctorVideo(
+  videoId: number,
+  payload: DoctorVideoUpdatePayload,
+): Promise<{ success: boolean; data: DoctorVideoItem }> {
+  return apiFetch(`/doctor/videos/${videoId}`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteDoctorVideo(
+  videoId: number,
+): Promise<{ success: boolean; data: { id: number } }> {
+  return apiFetch(`/doctor/videos/${videoId}`, {
+    method: "DELETE",
+  });
+}
+
+function resolveDoctorVideoMimeType(file: File): string {
+  const raw = (file.type || "").split(";", 1)[0]?.trim().toLowerCase();
+  if (raw === "video/x-m4v") return "video/mp4";
+  if (raw) return raw;
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith(".mp4") || lower.endsWith(".m4v")) return "video/mp4";
+  if (lower.endsWith(".webm")) return "video/webm";
+  if (lower.endsWith(".mov")) return "video/quicktime";
+  return "";
+}
+
+function uploadDoctorVideoDirect(
+  file: File,
+  mimeType: string,
+  doctorId?: number,
+  onProgress?: (percentage: number) => void,
+): Promise<{ success: boolean; data: UploadedDoctorVideo }> {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    const qs = doctorId ? `?doctorId=${encodeURIComponent(String(doctorId))}` : "";
+    request.open("POST", `${API_BASE}/doctor/videos/upload${qs}`);
+    request.withCredentials = true;
+    request.setRequestHeader("Content-Type", mimeType);
+    request.setRequestHeader("x-file-name", encodeURIComponent(file.name));
+
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        onProgress?.(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+
+    request.onload = () => {
+      try {
+        const parsed = JSON.parse(request.responseText || "{}");
+        if (request.status >= 200 && request.status < 300) {
+          resolve(parsed);
+        } else {
+          reject(
+            new Error(
+              parsed.message ||
+                parsed.error ||
+                `Video upload failed (${request.status})`,
+            ),
+          );
+        }
+      } catch {
+        reject(new Error(`Video upload failed (${request.status})`));
+      }
+    };
+
+    request.onerror = () => reject(new Error("Video upload failed"));
+    request.send(file);
+  });
+}
+
+function putFileWithProgress(
+  url: string,
+  file: File,
+  headers: Record<string, string>,
+  onProgress?: (percentage: number) => void,
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", url);
+    for (const [k, v] of Object.entries(headers)) {
+      xhr.setRequestHeader(k, v);
+    }
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        onProgress?.(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve();
+      } else {
+        reject(new Error(`Cloud upload failed (${xhr.status})`));
+      }
+    };
+    xhr.onerror = () => reject(new Error("Cloud upload network error"));
+    xhr.send(file);
+  });
+}
+
+export async function uploadDoctorVideoFile(
+  file: File,
+  doctorId?: number,
+  onProgress?: (percentage: number) => void,
+): Promise<{ success: boolean; data: UploadedDoctorVideo }> {
+  const allowedTypes = ["video/mp4", "video/webm", "video/quicktime"];
+  const mimeType = resolveDoctorVideoMimeType(file);
+  if (!allowedTypes.includes(mimeType)) {
+    throw new Error("Only MP4, WebM, and MOV short videos are supported");
+  }
+  if (file.size === 0 || file.size > 50 * 1024 * 1024) {
+    throw new Error("Short video must be between 1 byte and 50 MB");
+  }
+
+  // Upload directly to Blob/S3 object storage via presigned URL; fall back to
+  // backend-to-blob upload only if browser direct PUT is blocked (e.g. CORS).
+  try {
+    const presignRes = await apiFetch<{
+      success: boolean;
+      data: {
+        id: string;
+        uploadUrl: string;
+        requiredHeaders: Record<string, string>;
+      };
+    }>("/doctor/videos/presign", {
+      method: "POST",
+      body: JSON.stringify({
+        ...(doctorId ? { doctorId } : {}),
+        fileName: file.name,
+        mimeType,
+        byteSize: file.size,
+      }),
+    });
+
+    await putFileWithProgress(
+      presignRes.data.uploadUrl,
+      file,
+      presignRes.data.requiredHeaders,
+      onProgress,
+    );
+
+    return apiFetch<{ success: boolean; data: UploadedDoctorVideo }>(
+      `/doctor/videos/file/${presignRes.data.id}/confirm`,
+      { method: "POST" },
+    );
+  } catch {
+    // Fallback to direct backend upload if presigned upload is unavailable (e.g. local storage or bucket CORS)
+    return uploadDoctorVideoDirect(file, mimeType, doctorId, onProgress);
+  }
 }
 
 // ─── Dashboard ──────────────────────────────────────────────────

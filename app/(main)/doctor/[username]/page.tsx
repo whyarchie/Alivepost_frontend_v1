@@ -1,5 +1,6 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import { useParams } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
@@ -12,6 +13,9 @@ import {
   Building2,
   Calendar,
   CheckCircle2,
+  Clock,
+  ExternalLink,
+  Film,
   GraduationCap,
   HeartPulse,
   IndianRupee,
@@ -19,14 +23,25 @@ import {
   Mail,
   MapPin,
   Phone,
+  Play,
   ShieldCheck,
+  Sparkles,
   Stethoscope,
   UserRound,
+  Video,
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
-import { getPublicDoctorProfile } from "@/lib/api"
+import { getPublicDoctorProfile, type PublicDoctorVideoSummary } from "@/lib/api"
+import { formatVideoDuration, parseVideoPresentation } from "@/lib/video-utils"
 
 function formatEducationLabel(degree: string): string {
   switch (degree) {
@@ -69,6 +84,8 @@ function formatDate(dateStr: string | null) {
 export default function PublicDoctorProfilePage() {
   const params = useParams<{ username: string }>()
   const username = params?.username ? decodeURIComponent(params.username) : ""
+  const [activeVideo, setActiveVideo] = useState<PublicDoctorVideoSummary | null>(null)
+  const [selectedTopic, setSelectedTopic] = useState<string>("ALL")
 
   const query = useQuery({
     queryKey: ["public-doctor-profile", username],
@@ -454,6 +471,199 @@ export default function PublicDoctorProfilePage() {
             )}
           </div>
 
+          {/* Health Tips & Short Videos */}
+          {(doctor.videos?.length ?? 0) > 0 && (() => {
+            const videos = doctor.videos ?? []
+            const topics = Array.from(
+              new Set(
+                videos
+                  .map((v) => v.topic?.trim())
+                  .filter((t): t is string => Boolean(t)),
+              ),
+            )
+            const filteredVideos =
+              selectedTopic === "ALL"
+                ? videos
+                : videos.filter((v) => (v.topic?.trim() || "") === selectedTopic)
+
+            return (
+              <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs md:p-8">
+                <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-5">
+                  <div>
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#0496FD]">
+                      <Film className="h-4 w-4" />
+                      Health Tips &amp; Short Videos
+                    </div>
+                    <h2 className="font-display mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-[#0A1630]">
+                      Video Guidance from {doctor.name}
+                    </h2>
+                    <p className="mt-1 text-sm text-slate-600">
+                      Quick, doctor-shared clips and video explainers on preventive care and daily health tips.
+                    </p>
+                  </div>
+
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-[#F7F9FC] px-3 py-1.5 text-xs font-medium text-slate-600">
+                    <Video className="h-3.5 w-3.5 text-[#5FA329]" />
+                    {videos.length} {videos.length === 1 ? "video" : "videos"}
+                  </span>
+                </div>
+
+                {topics.length > 1 && (
+                  <div className="mt-5 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedTopic("ALL")}
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                        selectedTopic === "ALL"
+                          ? "bg-[#0A1630] text-white"
+                          : "border border-slate-200 bg-[#F7F9FC] text-slate-600 hover:border-slate-300"
+                      }`}
+                    >
+                      All topics ({videos.length})
+                    </button>
+                    {topics.map((topic) => (
+                      <button
+                        key={topic}
+                        type="button"
+                        onClick={() => setSelectedTopic(topic)}
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                          selectedTopic === topic
+                            ? "bg-[#0496FD] text-white"
+                            : "border border-slate-200 bg-[#F7F9FC] text-slate-600 hover:border-slate-300"
+                        }`}
+                      >
+                        {topic}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {filteredVideos.map((video) => {
+                    const parsed = parseVideoPresentation(
+                      video.sourceType,
+                      video.videoUrl,
+                      video.thumbnailUrl,
+                    )
+                    const duration = formatVideoDuration(video.durationSec)
+
+                    return (
+                      <div
+                        key={video.id}
+                        className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-[#F7F9FC]/60 transition-all hover:-translate-y-0.5 hover:border-[#0496FD]/40 hover:bg-white hover:shadow-sm"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setActiveVideo(video)}
+                          className="relative aspect-video w-full overflow-hidden bg-[#0A1630] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0496FD]"
+                        >
+                          {parsed.thumbnailUrl ? (
+                            <img
+                              src={parsed.thumbnailUrl}
+                              alt={video.title}
+                              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                            />
+                          ) : parsed.kind === "native" ? (
+                            <video
+                              src={`${video.videoUrl}#t=0.5`}
+                              muted
+                              playsInline
+                              preload="metadata"
+                              className="h-full w-full object-cover opacity-90"
+                            />
+                          ) : (
+                            <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#0A1630] via-[#0B2E6B] to-[#12506B] px-4 text-center text-white">
+                              <Sparkles className="h-7 w-7 text-[#7CC242]" />
+                              <span className="mt-2 text-xs font-medium text-white/80">
+                                {parsed.platform}
+                              </span>
+                            </div>
+                          )}
+
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors group-hover:bg-black/35">
+                            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-[#0A1630] shadow-lg transition-transform group-hover:scale-110">
+                              <Play className="ml-0.5 h-5 w-5 fill-[#0A1630]" />
+                            </span>
+                          </div>
+
+                          <div className="absolute left-3 top-3 flex items-center gap-1.5">
+                            <span className="rounded-full bg-[#0A1630]/80 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-xs">
+                              {parsed.platform}
+                            </span>
+                          </div>
+
+                          {duration && (
+                            <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-md bg-black/75 px-2 py-0.5 text-[11px] font-medium tabular-nums text-white">
+                              <Clock className="h-3 w-3" />
+                              {duration}
+                            </span>
+                          )}
+                        </button>
+
+                        <div className="flex flex-1 flex-col justify-between p-4">
+                          <div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {video.topic && (
+                                <span className="inline-flex items-center rounded-full bg-[#EEF4FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0B2E6B]">
+                                  {video.topic}
+                                </span>
+                              )}
+                              {video.disease && (
+                                <Link
+                                  href={`/blog?diseaseId=${video.disease.id}`}
+                                  className="inline-flex items-center gap-1 rounded-full border border-[#7CC242]/35 bg-[#F1F8E9] px-2.5 py-0.5 text-[11px] font-medium text-[#356812] hover:border-[#5FA329]"
+                                >
+                                  <HeartPulse className="h-3 w-3 text-[#5FA329]" />
+                                  {video.disease.name}
+                                </Link>
+                              )}
+                              {video.hospital && (
+                                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
+                                  <Building2 className="h-3 w-3 text-[#0496FD]" />
+                                  {video.hospital.name}
+                                </span>
+                              )}
+                            </div>
+
+                            <h3 className="font-display mt-2.5 line-clamp-2 text-base font-semibold text-[#0A1630]">
+                              <button
+                                type="button"
+                                onClick={() => setActiveVideo(video)}
+                                className="text-left hover:text-[#0496FD]"
+                              >
+                                {video.title}
+                              </button>
+                            </h3>
+
+                            {video.description && (
+                              <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                                {video.description}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="mt-4 flex items-center justify-between border-t border-slate-200/70 pt-3 text-xs">
+                            <span className="text-slate-400">
+                              {formatDate(video.createdAt)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setActiveVideo(video)}
+                              className="inline-flex items-center gap-1 font-semibold text-[#0496FD] hover:underline"
+                            >
+                              {parsed.kind === "external" ? "Open video" : "Watch tip"}
+                              <ArrowRight className="h-3 w-3" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            )
+          })()}
+
           {/* Affiliated Hospitals */}
           {doctor.hospitals.length > 0 && (
             <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs md:p-8">
@@ -553,6 +763,130 @@ export default function PublicDoctorProfilePage() {
           )}
         </div>
       </section>
+
+      {/* Video Player Modal */}
+      <Dialog
+        open={Boolean(activeVideo)}
+        onOpenChange={(open) => {
+          if (!open) setActiveVideo(null)
+        }}
+      >
+        <DialogContent className="gap-0 overflow-hidden rounded-2xl border-slate-200 p-0 sm:max-w-2xl">
+          {activeVideo && (() => {
+            const parsed = parseVideoPresentation(
+              activeVideo.sourceType,
+              activeVideo.videoUrl,
+              activeVideo.thumbnailUrl,
+            )
+
+            return (
+              <>
+                <DialogHeader className="border-b border-slate-100 px-6 pb-4 pt-5 text-left">
+                  <div className="flex flex-wrap items-center gap-2 pr-6">
+                    <span className="rounded-full bg-[#EEF4FF] px-2.5 py-0.5 text-[11px] font-semibold text-[#0B2E6B]">
+                      {parsed.platform}
+                    </span>
+                    {activeVideo.topic && (
+                      <span className="rounded-full border border-slate-200 bg-[#F7F9FC] px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
+                        {activeVideo.topic}
+                      </span>
+                    )}
+                    {activeVideo.disease && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#7CC242]/35 bg-[#F1F8E9] px-2.5 py-0.5 text-[11px] font-medium text-[#356812]">
+                        <HeartPulse className="h-3 w-3 text-[#5FA329]" />
+                        {activeVideo.disease.name}
+                      </span>
+                    )}
+                    {activeVideo.hospital && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
+                        <Building2 className="h-3 w-3 text-[#0496FD]" />
+                        {activeVideo.hospital.name}
+                      </span>
+                    )}
+                  </div>
+                  <DialogTitle className="font-display mt-2 text-lg font-semibold text-[#0A1630]">
+                    {activeVideo.title}
+                  </DialogTitle>
+                  {activeVideo.description && (
+                    <DialogDescription className="text-sm text-slate-600">
+                      {activeVideo.description}
+                    </DialogDescription>
+                  )}
+                </DialogHeader>
+
+                <div className="bg-black">
+                  {parsed.kind === "native" ? (
+                    <video
+                      key={activeVideo.videoUrl}
+                      src={activeVideo.videoUrl}
+                      controls
+                      autoPlay
+                      playsInline
+                      className="mx-auto max-h-[70vh] w-full bg-black"
+                    />
+                  ) : parsed.kind === "embed" && parsed.embedUrl ? (
+                    <div
+                      className={
+                        parsed.isVertical
+                          ? "mx-auto aspect-[9/16] max-h-[70vh] w-full max-w-[380px]"
+                          : "aspect-video w-full"
+                      }
+                    >
+                      <iframe
+                        src={parsed.embedUrl}
+                        title={activeVideo.title}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="h-full w-full border-0"
+                      />
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center bg-gradient-to-br from-[#0A1630] via-[#0B2E6B] to-[#12506B] px-6 py-14 text-center text-white">
+                      <Film className="h-10 w-10 text-[#7CC242]" />
+                      <p className="mt-3 text-base font-semibold">
+                        Watch on {parsed.platform}
+                      </p>
+                      <p className="mt-1 max-w-md text-xs text-white/75">
+                        This video is hosted externally on {parsed.platform}. Open it in a new tab to watch.
+                      </p>
+                      {parsed.externalUrl && (
+                        <Button
+                          asChild
+                          className="mt-5 rounded-full bg-white text-[#0A1630] hover:bg-slate-100"
+                        >
+                          <a
+                            href={parsed.externalUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            <ExternalLink className="mr-1.5 h-4 w-4" />
+                            Open video link
+                          </a>
+                        </Button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {parsed.externalUrl && parsed.kind !== "external" && (
+                  <div className="flex items-center justify-between border-t border-slate-100 bg-[#F7F9FC] px-6 py-3 text-xs text-slate-500">
+                    <span>Shared by {doctor.name}</span>
+                    <a
+                      href={parsed.externalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 font-medium text-[#0496FD] hover:underline"
+                    >
+                      Open original link
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </div>
+                )}
+              </>
+            )
+          })()}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

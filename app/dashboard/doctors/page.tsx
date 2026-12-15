@@ -7,6 +7,7 @@ import {
   BriefcaseMedical,
   ExternalLink,
   Eye,
+  Film,
   Link2,
   Plus,
   SearchX,
@@ -42,6 +43,7 @@ import {
   SpecializationsDialog,
   UnlinkDoctorAlert,
 } from "@/components/dashboard/doctors/doctor-dialogs"
+import { DoctorVideosDialog } from "@/components/dashboard/doctors/doctor-videos-dialog"
 
 const PAGE_SIZE = 8
 
@@ -55,6 +57,7 @@ export default function DoctorsPage() {
   const [assignUsername, setAssignUsername] = useState("")
   const [specializationsOpen, setSpecializationsOpen] = useState(false)
   const [detailDoctorId, setDetailDoctorId] = useState<number | null>(null)
+  const [videosDoctor, setVideosDoctor] = useState<Doctor | null>(null)
   const [unlinkTarget, setUnlinkTarget] = useState<Doctor | null>(null)
 
   const trimmedSearch = searchValue.trim()
@@ -297,6 +300,16 @@ export default function DoctorsPage() {
                       size="sm"
                       variant="ghost"
                       className="h-8 rounded-lg px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                      onClick={() => setVideosDoctor(doc)}
+                    >
+                      <Film className="mr-1 h-3.5 w-3.5" />
+                      Videos
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 rounded-lg px-2.5 text-xs text-muted-foreground hover:text-foreground"
                       onClick={() => setDetailDoctorId(doc.id)}
                     >
                       <Eye className="mr-1 h-3.5 w-3.5" />
@@ -345,7 +358,16 @@ export default function DoctorsPage() {
         onOpenChange={(open) => {
           if (!open) setDetailDoctorId(null)
         }}
+        onRequestVideos={(doc) => setVideosDoctor(doc)}
         onRequestUnlink={(doc) => setUnlinkTarget(doc)}
+      />
+
+      <DoctorVideosDialog
+        doctor={videosDoctor}
+        open={videosDoctor !== null}
+        onOpenChange={(open) => {
+          if (!open) setVideosDoctor(null)
+        }}
       />
 
       <UnlinkDoctorAlert

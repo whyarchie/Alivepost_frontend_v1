@@ -203,9 +203,17 @@ export default function PublicDoctorProfilePage() {
           <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_20px_50px_-32px_rgba(10,22,48,0.28)] md:p-10">
             <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
               <div className="flex items-start gap-5">
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0A1630] via-[#0B2E6B] to-[#0496FD] font-display text-2xl font-semibold text-white shadow-md md:h-24 md:w-24 md:text-3xl">
-                  {getInitials(doctor.name)}
-                </div>
+                {doctor.profileImage ? (
+                  <img
+                    src={doctor.profileImage}
+                    alt={doctor.name}
+                    className="h-20 w-20 shrink-0 rounded-2xl border border-slate-200 bg-white object-cover shadow-md md:h-24 md:w-24"
+                  />
+                ) : (
+                  <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0A1630] via-[#0B2E6B] to-[#0496FD] font-display text-2xl font-semibold text-white shadow-md md:h-24 md:w-24 md:text-3xl">
+                    {getInitials(doctor.name)}
+                  </div>
+                )}
 
                 <div className="min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -710,9 +718,17 @@ export default function PublicDoctorProfilePage() {
                     key={hospital.id}
                     className="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-[#F7F9FC]/60 p-4 transition-all hover:border-[#0496FD]/40 hover:bg-white"
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7CC242]/15 text-[#4E8F1C]">
-                      <Building2 className="h-5 w-5" />
-                    </span>
+                    {hospital.logoUrl ? (
+                      <img
+                        src={hospital.logoUrl}
+                        alt={hospital.name}
+                        className="h-10 w-10 shrink-0 rounded-xl border border-slate-200 bg-white object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7CC242]/15 text-[#4E8F1C]">
+                        <Building2 className="h-5 w-5" />
+                      </span>
+                    )}
                     <div className="min-w-0 flex-1">
                       <Link
                         href={`/hospital/${encodeURIComponent(hospital.userId || String(hospital.id))}`}

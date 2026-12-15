@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -10,6 +10,7 @@ import {
   Award,
   BadgeCheck,
   BriefcaseMedical,
+  Camera,
   Eye,
   EyeOff,
   FileBadge2,
@@ -22,7 +23,9 @@ import {
   Phone,
   Plus,
   Stethoscope,
+  Trash2,
   Unlink,
+  Upload,
   Users,
 } from "lucide-react"
 import { toast } from "sonner"
@@ -36,6 +39,8 @@ import {
   getDoctorById,
   removeDoctor,
   searchSpecializations,
+  updateDoctorProfileImage,
+  uploadDoctorProfileImage,
   type Doctor,
   type DoctorEducation,
 } from "@/lib/api"
@@ -233,6 +238,9 @@ export function AddDoctorDialog({
   onSwitchToAssign: (username?: string) => void
 }) {
   const [showPassword, setShowPassword] = useState(false)
+  const [profileImage, setProfileImage] = useState<string | null>(null)
+  const [uploadingPhoto, setUploadingPhoto] = useState(false)
+  const avatarInputRef = useRef<HTMLInputElement>(null)
 
   const form = useForm<z.infer<typeof createDoctorFormSchema>>({
     resolver: zodResolver(createDoctorFormSchema),
@@ -272,6 +280,7 @@ export function AddDoctorDialog({
           : {}),
         ...(languages.length > 0 ? { languages } : {}),
         ...(values.about ? { about: values.about } : {}),
+        ...(profileImage ? { profileImage } : {}),
       })
     },
     onSuccess: (res) => {
@@ -280,6 +289,7 @@ export function AddDoctorDialog({
       })
       form.reset()
       setShowPassword(false)
+      setProfileImage(null)
       onOpenChange(false)
       onSuccess()
     },
@@ -314,6 +324,23 @@ export function AddDoctorDialog({
     form.setValue("education", next, { shouldValidate: true })
   }
 
+  async function handleAvatarUpload(file: File | undefined) {
+    if (!file) return
+    setUploadingPhoto(true)
+    try {
+      const res = await uploadDoctorProfileImage(file)
+      setProfileImage(res.data.url)
+      toast.success("Profile photo uploaded")
+    } catch (err: unknown) {
+      toast.error("Photo upload failed", {
+        description: err instanceof Error ? err.message : "Could not upload photo",
+      })
+    } finally {
+      setUploadingPhoto(false)
+      if (avatarInputRef.current) avatarInputRef.current.value = ""
+    }
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="gap-0 overflow-hidden rounded-2xl border-border p-0 shadow-[0_24px_64px_-24px_rgba(10,22,48,0.45)] sm:max-w-2xl">
@@ -345,6 +372,70 @@ export function AddDoctorDialog({
         <Form {...form}>
           <form onSubmit={form.handleSubmit((v) => createMutation.mutate(v))}>
             <AddDialogBody className="max-h-[68vh] space-y-5 overflow-y-auto">
+              {/* Profile picture */}
+              <div className="flex flex-wrap items-center gap-4 rounded-xl border border-border bg-brand-mist/40 p-3.5">
+                <input
+                  ref={avatarInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                  className="hidden"
+                  onChange={(e) => handleAvatarUpload(e.target.files?.[0])}
+                />
+                {profileImage ? (
+                  <img
+                    src={profileImage}
+                    alt="Doctor avatar preview"
+                    className="h-14 w-14 shrink-0 rounded-xl border border-border object-cover"
+                  />
+                ) : (
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-dashed border-border bg-white text-muted-foreground">
+                    <Camera className="h-5 w-5" />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1 space-y-1">
+                  <p className="text-xs font-semibold text-foreground">
+                    Profile picture{" "}
+                    <span className="font-normal text-muted-foreground">
+                      (optional)
+                    </span>
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="h-8 rounded-lg bg-white text-xs"
+                      disabled={pending || uploadingPhoto}
+                      onClick={() => avatarInputRef.current?.click()}
+                    >
+                      {uploadingPhoto ? (
+                        <>
+                          <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                          Uploading...
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="mr-1.5 h-3.5 w-3.5" />
+                          {profileImage ? "Change photo" : "Upload photo"}
+                        </>
+                      )}
+                    </Button>
+                    {profileImage && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        className="h-8 rounded-lg text-xs text-red-600 hover:bg-red-50"
+                        onClick={() => setProfileImage(null)}
+                      >
+                        <Trash2 className="mr-1 h-3.5 w-3.5" />
+                        Remove
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
               {/* Account credentials */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <FormField
@@ -1109,6 +1200,10 @@ export function DoctorDetailDialog({
   onRequestVideos?: (doctor: Doctor) => void
   onRequestUnlink: (doctor: Doctor) => void
 }) {
+  const queryClient = useQueryClient()
+  const detailAvatarInputRef = useRef<HTMLInputElement>(null)
+  const [uploadingAvatar, setUploadingAvatar] = useState(false)
+
   const query = useQuery({
     queryKey: ["doctor-detail", doctorId],
     queryFn: () => getDoctorById(doctorId!),
@@ -1116,6 +1211,43 @@ export function DoctorDetailDialog({
   })
 
   const doc = query.data?.data
+
+  const photoMutation = useMutation({
+    mutationFn: (profileImage: string | null) =>
+      updateDoctorProfileImage(doctorId!, profileImage),
+    onSuccess: (_res, nextUrl) => {
+      toast.success(
+        nextUrl ? "Doctor profile picture updated" : "Profile picture removed",
+      )
+      queryClient.invalidateQueries({ queryKey: ["doctor-detail", doctorId] })
+      queryClient.invalidateQueries({ queryKey: ["doctors-all"] })
+      queryClient.invalidateQueries({ queryKey: ["doctors-search"] })
+      if (doc?.username) {
+        queryClient.invalidateQueries({
+          queryKey: ["public-doctor-profile", doc.username],
+        })
+      }
+    },
+    onError: (err: Error) => {
+      toast.error("Failed to update photo", { description: err.message })
+    },
+  })
+
+  async function handleDetailAvatarUpload(file: File | undefined) {
+    if (!file || !doctorId) return
+    setUploadingAvatar(true)
+    try {
+      const uploaded = await uploadDoctorProfileImage(file, doctorId)
+      await photoMutation.mutateAsync(uploaded.data.url)
+    } catch (err: unknown) {
+      toast.error("Photo upload failed", {
+        description: err instanceof Error ? err.message : "Could not upload photo",
+      })
+    } finally {
+      setUploadingAvatar(false)
+      if (detailAvatarInputRef.current) detailAvatarInputRef.current.value = ""
+    }
+  }
 
   // Deduplicate patients returned across multiple patientConditions.
   const uniquePatients = Array.from(
@@ -1139,7 +1271,22 @@ export function DoctorDetailDialog({
             </div>
           ) : (
             <div className="flex items-start gap-3.5 pr-6">
-              <InitialsAvatar name={doc.name} className="h-11 w-11 text-sm" />
+              <input
+                ref={detailAvatarInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                className="hidden"
+                onChange={(e) => handleDetailAvatarUpload(e.target.files?.[0])}
+              />
+              {doc.profileImage ? (
+                <img
+                  src={doc.profileImage}
+                  alt={doc.name}
+                  className="h-12 w-12 shrink-0 rounded-full border border-border object-cover"
+                />
+              ) : (
+                <InitialsAvatar name={doc.name} className="h-12 w-12 text-sm" />
+              )}
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <DialogTitle className="font-display text-[18px] font-semibold tracking-[-0.01em]">
@@ -1158,6 +1305,40 @@ export function DoctorDetailDialog({
                     {doc.yoe} {doc.yoe === 1 ? "yr" : "yrs"} experience
                   </span>
                 </DialogDescription>
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-7 rounded-lg bg-white px-2.5 text-[11px]"
+                    disabled={uploadingAvatar || photoMutation.isPending}
+                    onClick={() => detailAvatarInputRef.current?.click()}
+                  >
+                    {uploadingAvatar || photoMutation.isPending ? (
+                      <>
+                        <Loader2 className="mr-1 h-3 w-3 animate-spin" />
+                        Updating...
+                      </>
+                    ) : (
+                      <>
+                        <Camera className="mr-1 h-3 w-3" />
+                        {doc.profileImage ? "Change photo" : "Upload photo"}
+                      </>
+                    )}
+                  </Button>
+                  {doc.profileImage && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="ghost"
+                      className="h-7 rounded-lg px-2 text-[11px] text-red-600 hover:bg-red-50"
+                      disabled={uploadingAvatar || photoMutation.isPending}
+                      onClick={() => photoMutation.mutate(null)}
+                    >
+                      Remove
+                    </Button>
+                  )}
+                </div>
               </div>
             </div>
           )}

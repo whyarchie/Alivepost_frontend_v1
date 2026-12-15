@@ -18,6 +18,7 @@ import {
   ExternalLink,
   Film,
   HeartPulse,
+  Image as ImageIcon,
   IndianRupee,
   Languages,
   MapPin,
@@ -79,6 +80,7 @@ export default function PublicHospitalProfilePage() {
   const [activeVideo, setActiveVideo] =
     useState<PublicHospitalVideoSummary | null>(null)
   const [selectedTopic, setSelectedTopic] = useState<string>("ALL")
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null)
 
   const query = useQuery({
     queryKey: ["public-hospital-profile", identifier],
@@ -195,9 +197,17 @@ export default function PublicHospitalProfilePage() {
           <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-[0_20px_50px_-32px_rgba(10,22,48,0.28)] md:p-10">
             <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
               <div className="flex items-start gap-5">
-                <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0A1630] via-[#0B2E6B] to-[#5FA329] font-display text-2xl font-semibold text-white shadow-md md:h-24 md:w-24 md:text-3xl">
-                  {getHospitalInitials(hospital.name)}
-                </div>
+                {hospital.logoUrl ? (
+                  <img
+                    src={hospital.logoUrl}
+                    alt={`${hospital.name} logo`}
+                    className="h-20 w-20 shrink-0 rounded-2xl border border-slate-200 bg-white object-cover shadow-md md:h-24 md:w-24"
+                  />
+                ) : (
+                  <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0A1630] via-[#0B2E6B] to-[#5FA329] font-display text-2xl font-semibold text-white shadow-md md:h-24 md:w-24 md:text-3xl">
+                    {getHospitalInitials(hospital.name)}
+                  </div>
+                )}
 
                 <div className="min-w-0 space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
@@ -546,9 +556,17 @@ export default function PublicHospitalProfilePage() {
                   >
                     <div>
                       <div className="flex items-start gap-3.5">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0A1630] to-[#0496FD] font-display text-sm font-semibold text-white">
-                          {getDoctorInitials(doc.name)}
-                        </div>
+                        {doc.profileImage ? (
+                          <img
+                            src={doc.profileImage}
+                            alt={doc.name}
+                            className="h-12 w-12 shrink-0 rounded-xl border border-slate-200 object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0A1630] to-[#0496FD] font-display text-sm font-semibold text-white">
+                            {getDoctorInitials(doc.name)}
+                          </div>
+                        )}
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <Link
@@ -623,6 +641,64 @@ export default function PublicHospitalProfilePage() {
               </div>
             )}
           </div>
+
+          {/* Hospital Facilities & Services */}
+          {(hospital.facilities?.length ?? 0) > 0 && (
+            <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs md:p-8">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#5FA329]">
+                <CheckCircle2 className="h-4 w-4" />
+                Infrastructure &amp; Care
+              </div>
+              <h2 className="font-display mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-[#0A1630]">
+                Facilities at {hospital.name}
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Available departments, diagnostic support, and patient amenities.
+              </p>
+
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {(hospital.facilities ?? []).map((facility) => (
+                  <div
+                    key={facility}
+                    className="flex items-center gap-2.5 rounded-2xl border border-slate-200/80 bg-[#F7F9FC]/70 px-4 py-3 text-sm font-medium text-[#0A1630]"
+                  >
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#5FA329]" />
+                    <span className="truncate">{facility}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Hospital Photo Gallery */}
+          {(hospital.images?.length ?? 0) > 0 && (
+            <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs md:p-8">
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.08em] text-[#0496FD]">
+                <ImageIcon className="h-4 w-4" />
+                Hospital Campus &amp; Wards
+              </div>
+              <h2 className="font-display mt-1.5 text-2xl font-semibold tracking-[-0.02em] text-[#0A1630]">
+                Photos of {hospital.name}
+              </h2>
+
+              <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {(hospital.images ?? []).map((imgUrl, idx) => (
+                  <button
+                    key={imgUrl}
+                    type="button"
+                    onClick={() => setLightboxImage(imgUrl)}
+                    className="group relative aspect-video overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0496FD]"
+                  >
+                    <img
+                      src={imgUrl}
+                      alt={`${hospital.name} photo ${idx + 1}`}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Medical Conditions Helped to Cure */}
           <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-xs md:p-8">
@@ -921,6 +997,25 @@ export default function PublicHospitalProfilePage() {
               </>
             )
           })()}
+        </DialogContent>
+      </Dialog>
+
+      {/* Gallery Image Lightbox */}
+      <Dialog
+        open={Boolean(lightboxImage)}
+        onOpenChange={(open) => {
+          if (!open) setLightboxImage(null)
+        }}
+      >
+        <DialogContent className="overflow-hidden rounded-2xl border-slate-200 bg-black p-0 sm:max-w-4xl">
+          <DialogTitle className="sr-only">Hospital photo preview</DialogTitle>
+          {lightboxImage && (
+            <img
+              src={lightboxImage}
+              alt={hospital.name}
+              className="max-h-[85vh] w-full object-contain"
+            />
+          )}
         </DialogContent>
       </Dialog>
     </div>

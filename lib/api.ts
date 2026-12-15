@@ -58,6 +58,9 @@ export interface HospitalMe {
   userId: string;
   perDayPatientCost: number;
   balance: number;
+  logoUrl?: string | null;
+  facilities?: string[];
+  images?: string[];
   createdAt: string;
   updatedAt: string;
 }
@@ -65,6 +68,17 @@ export interface HospitalMe {
 // Backend route: GET /hospital/me — requires a hospital token.
 export async function getHospitalMe(): Promise<{ success: boolean; data: HospitalMe }> {
   return apiFetch("/hospital/me");
+}
+
+export async function updateHospitalMe(payload: {
+  logoUrl?: string | null;
+  facilities?: string[];
+  images?: string[];
+}): Promise<{ success: boolean; data: HospitalMe }> {
+  return apiFetch("/hospital/me", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
 }
 
 // Remove a patient from the authenticated hospital's care.
@@ -518,6 +532,7 @@ export interface Doctor {
   username: string;
   yoe: number;
   about: string | null;
+  profileImage?: string | null;
   education: DoctorEducation[];
   specializationId: number;
   specialization: {
@@ -550,6 +565,7 @@ export interface CreateDoctorData {
   password: string;
   yoe: number;
   about?: string;
+  profileImage?: string | null;
   education: DoctorEducation[];
   specializationId: number;
   gender: DoctorGender;
@@ -621,6 +637,7 @@ export interface PublicDoctorHospitalSummary {
   id: number;
   name: string;
   userId?: string;
+  logoUrl?: string | null;
   address: string;
   helplineNumber: string;
 }
@@ -755,6 +772,7 @@ export interface PublicHospitalDoctorSummary {
   username: string;
   yoe: number;
   about: string | null;
+  profileImage?: string | null;
   education: DoctorEducation[];
   gender: DoctorGender;
   languages: string[];
@@ -819,6 +837,9 @@ export interface PublicHospitalProfile {
   userId: string;
   address: string;
   helplineNumber: string;
+  logoUrl?: string | null;
+  facilities?: string[];
+  images?: string[];
   createdAt: string;
   doctors: PublicHospitalDoctorSummary[];
   blogPosts: PublicHospitalBlogSummary[];
@@ -961,6 +982,178 @@ export async function updateHospitalBookingStatus(
     method: "PATCH",
     body: JSON.stringify(payload),
   });
+}
+
+// ─── Profile Media Uploads (Doctor Avatar, Hospital Logo & Gallery) ──
+export type ProfileMediaScope =
+  | "DOCTOR_AVATAR"
+  | "HOSPITAL_LOGO"
+  | "HOSPITAL_GALLERY";
+
+export interface UploadedProfileMedia {
+  id: string;
+  scope: ProfileMediaScope;
+  ownerId: number | null;
+  url: string;
+  fileName: string;
+  mimeType: string;
+  byteSize: number;
+}
+
+function resolveProfileImageMimeType(file: File): string {
+  const raw = (file.type || "").split(";", 1)[0]?.trim().toLowerCase();
+  if (raw === "image/jpg") return "image/jpeg";
+  if (raw) return raw;
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+  if (lower.endsWith(".png")) return "image/png";
+  if (lower.endsWith(".webp")) return "image/webp";
+  if (lower.endsWith(".gif")) return "image/gif";
+  if (lower.endsWith(".avif")) return "image/avif";
+  return "";
+}
+
+function uploadProfileImageDirect(
+  endpoint: string,
+  file: File,
+  mimeType: string,
+  onProgress?: (percentage: number) => void,
+): Promise<{ success: boolean; data: UploadedProfileMedia }> {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open("POST", `${API_BASE}${endpoint}`);
+    request.withCredentials = true;
+    request.setRequestHeader("Content-Type", mimeType);
+    request.setRequestHeader("x-file-name", encodeURIComponent(file.name));
+
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        onProgress?.(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+
+    request.onload = () => {
+      try {
+        const parsed = JSON.parse(request.responseText || "{}");
+        if (request.status >= 200 && request.status < 300) {
+          resolve(parsed);
+        } else {
+          reject(
+            new Error(
+              parsed.message ||
+                parsed.error ||
+                `Image upload failed (${request.status})`,
+            ),
+          );
+        }
+      } catch {
+        reject(new Error(`Image upload failed (${request.status})`));
+      }
+    };
+
+    request.onerror = () => reject(new Error("Image upload failed"));
+    request.send(file);
+  });
+}
+
+async function uploadProfileImageWithPresign(
+  scope: ProfileMediaScope,
+  file: File,
+  ownerId?: number,
+  onProgress?: (percentage: number) => void,
+): Promise<{ success: boolean; data: UploadedProfileMedia }> {
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif",
+    "image/avif",
+  ];
+  const mimeType = resolveProfileImageMimeType(file);
+  if (!allowedTypes.includes(mimeType)) {
+    throw new Error("Only JPEG, PNG, WebP, GIF, and AVIF images are supported");
+  }
+  if (file.size === 0 || file.size > 10 * 1024 * 1024) {
+    throw new Error("Image must be between 1 byte and 10 MB");
+  }
+
+  const isDoctor = scope === "DOCTOR_AVATAR";
+  const base = isDoctor ? "/doctor/media" : "/hospital/media";
+  const directQuery = isDoctor
+    ? ownerId
+      ? `?doctorId=${ownerId}`
+      : ""
+    : `?scope=${scope}${ownerId ? `&hospitalId=${ownerId}` : ""}`;
+
+  try {
+    const presignRes = await apiFetch<{
+      success: boolean;
+      data: {
+        id: string;
+        uploadUrl: string;
+        requiredHeaders: Record<string, string>;
+      };
+    }>(`${base}/presign`, {
+      method: "POST",
+      body: JSON.stringify({
+        scope,
+        ...(ownerId ? { ownerId } : {}),
+        fileName: file.name,
+        mimeType,
+        byteSize: file.size,
+      }),
+    });
+
+    await putFileWithProgress(
+      presignRes.data.uploadUrl,
+      file,
+      presignRes.data.requiredHeaders,
+      onProgress,
+    );
+
+    return apiFetch<{ success: boolean; data: UploadedProfileMedia }>(
+      `${base}/file/${presignRes.data.id}/confirm`,
+      { method: "POST" },
+    );
+  } catch {
+    return uploadProfileImageDirect(
+      `${base}/upload${directQuery}`,
+      file,
+      mimeType,
+      onProgress,
+    );
+  }
+}
+
+export async function uploadDoctorProfileImage(
+  file: File,
+  doctorId?: number,
+  onProgress?: (percentage: number) => void,
+) {
+  return uploadProfileImageWithPresign(
+    "DOCTOR_AVATAR",
+    file,
+    doctorId,
+    onProgress,
+  );
+}
+
+export async function updateDoctorProfileImage(
+  doctorId: number,
+  profileImage: string | null,
+): Promise<{ success: boolean; data: Doctor }> {
+  return apiFetch(`/doctor/${doctorId}/profile-image`, {
+    method: "PATCH",
+    body: JSON.stringify({ profileImage }),
+  });
+}
+
+export async function uploadHospitalMedia(
+  file: File,
+  scope: "HOSPITAL_LOGO" | "HOSPITAL_GALLERY",
+  onProgress?: (percentage: number) => void,
+) {
+  return uploadProfileImageWithPresign(scope, file, undefined, onProgress);
 }
 
 export async function listDoctorVideos(params?: {
@@ -1403,6 +1596,7 @@ export interface BlogDoctorSummary {
   username: string;
   yoe: number;
   about: string | null;
+  profileImage?: string | null;
   education: DoctorEducation[];
   gender: DoctorGender;
   specialization: {
@@ -1414,6 +1608,7 @@ export interface BlogDoctorSummary {
 export interface BlogHospitalSummary {
   id: number;
   name: string;
+  logoUrl?: string | null;
   address: string;
   helplineNumber: string;
 }

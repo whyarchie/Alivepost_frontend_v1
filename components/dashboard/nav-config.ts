@@ -1,5 +1,6 @@
 import {
   AlertTriangle,
+  Building2,
   CalendarCheck,
   CheckCircle2,
   ClipboardList,
@@ -45,7 +46,10 @@ export const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
   },
   {
     label: "Account",
-    items: [{ title: "Billing", url: "/dashboard/billing", icon: Wallet, description: "Wallet balance and top-ups" }],
+    items: [
+      { title: "Hospital profile", url: "/dashboard/profile", icon: Building2, description: "Logo, facilities, and gallery photos" },
+      { title: "Billing", url: "/dashboard/billing", icon: Wallet, description: "Wallet balance and top-ups" },
+    ],
   },
 ]
 

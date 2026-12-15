@@ -223,7 +223,15 @@ export default function DoctorsPage() {
               >
                 <TableCell>
                   <div className="flex items-center gap-3">
-                    <InitialsAvatar name={doc.name} />
+                    {doc.profileImage ? (
+                      <img
+                        src={doc.profileImage}
+                        alt={doc.name}
+                        className="h-9 w-9 shrink-0 rounded-full border border-border object-cover"
+                      />
+                    ) : (
+                      <InitialsAvatar name={doc.name} />
+                    )}
                     <div className="min-w-0">
                       <p className="truncate font-medium text-foreground">
                         {doc.name}

@@ -171,9 +171,17 @@ export default function BlogArticlePage() {
                   href={`/doctor/${encodeURIComponent(post.doctor.username)}`}
                   className="group flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-colors hover:border-[#0496FD]/50"
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#0496FD]">
-                    <Stethoscope className="h-5 w-5" />
-                  </span>
+                  {post.doctor.profileImage ? (
+                    <img
+                      src={post.doctor.profileImage}
+                      alt={post.doctor.name}
+                      className="h-10 w-10 shrink-0 rounded-xl border border-slate-200 object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#0496FD]">
+                      <Stethoscope className="h-5 w-5" />
+                    </span>
+                  )}
                   <div className="min-w-0">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
                       Medical Author
@@ -199,9 +207,17 @@ export default function BlogArticlePage() {
 
               {post.hospital && (
                 <div className="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-colors hover:border-[#7CC242]/60">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7CC242]/15 text-[#4E8F1C]">
-                    <Building2 className="h-5 w-5" />
-                  </span>
+                  {post.hospital.logoUrl ? (
+                    <img
+                      src={post.hospital.logoUrl}
+                      alt={post.hospital.name}
+                      className="h-10 w-10 shrink-0 rounded-xl border border-slate-200 object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7CC242]/15 text-[#4E8F1C]">
+                      <Building2 className="h-5 w-5" />
+                    </span>
+                  )}
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
                       Partner Hospital

@@ -620,6 +620,7 @@ export async function getDoctorById(id: number): Promise<{
 export interface PublicDoctorHospitalSummary {
   id: number;
   name: string;
+  userId?: string;
   address: string;
   helplineNumber: string;
 }
@@ -663,6 +664,7 @@ export interface PublicDoctorVideoSummary {
   hospital?: {
     id: number;
     name: string;
+    userId?: string;
   } | null;
   diseaseId: number | null;
   disease: {
@@ -745,6 +747,98 @@ export async function getPublicDoctorProfile(username: string): Promise<{
   data: PublicDoctorProfile;
 }> {
   return apiFetch(`/doctor/${encodeURIComponent(username)}`);
+}
+
+export interface PublicHospitalDoctorSummary {
+  id: number;
+  name: string;
+  username: string;
+  yoe: number;
+  about: string | null;
+  education: DoctorEducation[];
+  gender: DoctorGender;
+  languages: string[];
+  consultationFee: number | null;
+  specialization: {
+    id: number;
+    name: string;
+    description: string | null;
+  };
+}
+
+export interface PublicHospitalBlogSummary {
+  id: number;
+  slug: string;
+  title: string;
+  summary: string;
+  images: string[];
+  publishedAt: string | null;
+  createdAt: string;
+  doctor: {
+    id: number;
+    name: string;
+    username: string;
+  } | null;
+  disease: {
+    id: number;
+    name: string;
+    type: "CHRONIC" | "ACUTE";
+  } | null;
+}
+
+export interface PublicHospitalVideoSummary {
+  id: number;
+  title: string;
+  description: string | null;
+  topic: string | null;
+  sourceType: DoctorVideoSource;
+  videoUrl: string;
+  thumbnailUrl: string | null;
+  durationSec: number | null;
+  doctor: {
+    id: number;
+    name: string;
+    username: string;
+    specialization: {
+      id: number;
+      name: string;
+    };
+  };
+  disease: {
+    id: number;
+    name: string;
+    type: "CHRONIC" | "ACUTE";
+  } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PublicHospitalProfile {
+  id: number;
+  name: string;
+  userId: string;
+  address: string;
+  helplineNumber: string;
+  createdAt: string;
+  doctors: PublicHospitalDoctorSummary[];
+  blogPosts: PublicHospitalBlogSummary[];
+  videos: PublicHospitalVideoSummary[];
+  stats: {
+    totalDoctors: number;
+    totalCasesTreated: number;
+    totalCuredCases: number;
+    uniqueConditionsCured: number;
+    uniqueConditionsTreated: number;
+  };
+  curedConditions: PublicDoctorConditionSummary[];
+  treatedConditions: Array<PublicDoctorConditionSummary & { totalCount: number }>;
+}
+
+export async function getPublicHospitalProfile(identifier: string): Promise<{
+  success: boolean;
+  data: PublicHospitalProfile;
+}> {
+  return apiFetch(`/hospital/public/${encodeURIComponent(identifier)}`);
 }
 
 export async function listDoctorVideos(params?: {

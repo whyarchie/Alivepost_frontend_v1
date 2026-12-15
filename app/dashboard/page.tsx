@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { AlertCircle, AlertTriangle, CheckCircle2, HeartPulse, Search, UserRoundPlus, Users } from "lucide-react"
+import { AlertCircle, AlertTriangle, CheckCircle2, ExternalLink, HeartPulse, Search, UserRoundPlus, Users } from "lucide-react"
 import { useQuery } from "@tanstack/react-query"
 
 import { getDashboardSummary, getDashboardCharts } from "@/lib/api"
@@ -28,20 +28,30 @@ function greetingFor(hour: number) {
 
 /** Reads the hospital name + a time-of-day greeting on the client only (avoids hydration mismatch). */
 function useGreeting() {
-  const [state, setState] = useState<{ greeting: string; name: string | null }>({ greeting: "Welcome back", name: null })
+  const [state, setState] = useState<{
+    greeting: string
+    name: string | null
+    profileSlug: string | null
+  }>({ greeting: "Welcome back", name: null, profileSlug: null })
   useEffect(() => {
     let name: string | null = null
+    let profileSlug: string | null = null
     try {
       const stored = localStorage.getItem("hospitalInfo")
-      if (stored) name = JSON.parse(stored)?.name ?? null
+      if (stored) {
+        const parsed = JSON.parse(stored)
+        name = parsed?.name ?? null
+        profileSlug =
+          parsed?.userId || (parsed?.id ? String(parsed.id) : null)
+      }
     } catch {}
-    setState({ greeting: greetingFor(new Date().getHours()), name })
+    setState({ greeting: greetingFor(new Date().getHours()), name, profileSlug })
   }, [])
   return state
 }
 
 export default function DashboardPage() {
-  const { greeting, name } = useGreeting()
+  const { greeting, name, profileSlug } = useGreeting()
 
   const { data: summaryData, isLoading } = useQuery({
     queryKey: ["dashboard-summary"],
@@ -80,6 +90,13 @@ export default function DashboardPage() {
         description="Here's how your patient population is doing today."
         actions={
           <>
+            {profileSlug && (
+              <Button variant="outline" asChild>
+                <Link href={`/hospital/${encodeURIComponent(profileSlug)}`} target="_blank">
+                  <ExternalLink className="h-4 w-4" /> Public profile
+                </Link>
+              </Button>
+            )}
             <Button variant="outline" asChild>
               <Link href="/dashboard/patients">
                 <Search className="h-4 w-4" /> Find patient

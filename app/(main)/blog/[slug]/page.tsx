@@ -25,6 +25,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { BlogContent } from "@/components/blog/blog-content"
 import { getBlogPost } from "@/lib/api"
+import { buildGoogleMapsUrl, buildTelUrl } from "@/lib/utils"
 
 export default function BlogArticlePage() {
   const params = useParams<{ slug: string }>()
@@ -197,27 +198,49 @@ export default function BlogArticlePage() {
               )}
 
               {post.hospital && (
-                <div className="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+                <div className="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-colors hover:border-[#7CC242]/60">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7CC242]/15 text-[#4E8F1C]">
                     <Building2 className="h-5 w-5" />
                   </span>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
                       Partner Hospital
                     </p>
-                    <p className="truncate text-sm font-semibold text-[#0A1630]">
+                    <Link
+                      href={`/hospital/${post.hospital.id}`}
+                      className="block truncate text-sm font-semibold text-[#0A1630] hover:text-[#356812] hover:underline"
+                    >
                       {post.hospital.name}
-                    </p>
-                    <p className="mt-0.5 flex items-start gap-1 text-xs text-slate-600">
-                      <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-slate-400" />
+                    </Link>
+                    <a
+                      href={buildGoogleMapsUrl(
+                        post.hospital.name,
+                        post.hospital.address,
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-0.5 flex items-start gap-1 text-xs text-slate-600 hover:text-[#0496FD] hover:underline"
+                      title="Open address in Google Maps"
+                    >
+                      <MapPin className="mt-0.5 h-3 w-3 shrink-0 text-[#0496FD]" />
                       <span className="line-clamp-2">{post.hospital.address}</span>
-                    </p>
+                    </a>
                     {post.hospital.helplineNumber && (
-                      <p className="mt-0.5 flex items-center gap-1 text-[11px] text-slate-500">
+                      <a
+                        href={buildTelUrl(post.hospital.helplineNumber)}
+                        className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-slate-500 hover:text-[#0496FD] hover:underline"
+                        title="Call hospital helpline"
+                      >
                         <Phone className="h-3 w-3 text-slate-400" />
                         {post.hospital.helplineNumber}
-                      </p>
+                      </a>
                     )}
+                    <Link
+                      href={`/hospital/${post.hospital.id}`}
+                      className="mt-1 inline-block text-[11px] font-medium text-[#5FA329] hover:underline"
+                    >
+                      View hospital profile
+                    </Link>
                   </div>
                 </div>
               )}

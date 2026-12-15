@@ -41,6 +41,7 @@ import {
 } from "@/components/ui/dialog"
 import { Skeleton } from "@/components/ui/skeleton"
 import { getPublicDoctorProfile, type PublicDoctorVideoSummary } from "@/lib/api"
+import { buildGoogleMapsUrl, buildMailtoUrl, buildTelUrl } from "@/lib/utils"
 import { formatVideoDuration, parseVideoPresentation } from "@/lib/video-utils"
 
 function formatEducationLabel(degree: string): string {
@@ -315,13 +316,21 @@ export default function PublicDoctorProfilePage() {
                   <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
                     Contact
                   </p>
-                  <p className="mt-0.5 truncate text-sm font-medium text-[#0A1630]">
+                  <a
+                    href={buildTelUrl(doctor.contactNumber)}
+                    className="mt-0.5 block truncate text-sm font-medium text-[#0A1630] hover:text-[#0496FD] hover:underline"
+                    title="Call doctor"
+                  >
                     {doctor.contactNumber}
-                  </p>
-                  <p className="truncate text-xs text-slate-500">
+                  </a>
+                  <a
+                    href={buildMailtoUrl(doctor.contactEmail)}
+                    className="block truncate text-xs text-slate-500 hover:text-[#0496FD] hover:underline"
+                    title="Email doctor"
+                  >
                     <Mail className="mr-1 inline h-3 w-3 text-slate-400" />
                     {doctor.contactEmail}
-                  </p>
+                  </a>
                 </div>
               </div>
             </div>
@@ -618,10 +627,13 @@ export default function PublicDoctorProfilePage() {
                                 </Link>
                               )}
                               {video.hospital && (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
+                                <Link
+                                  href={`/hospital/${encodeURIComponent(video.hospital.userId || String(video.hospital.id))}`}
+                                  className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-700 hover:border-[#0496FD]/50 hover:text-[#0496FD]"
+                                >
                                   <Building2 className="h-3 w-3 text-[#0496FD]" />
                                   {video.hospital.name}
-                                </span>
+                                </Link>
                               )}
                             </div>
 
@@ -679,24 +691,40 @@ export default function PublicDoctorProfilePage() {
                 {doctor.hospitals.map((hospital) => (
                   <div
                     key={hospital.id}
-                    className="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-[#F7F9FC]/60 p-4"
+                    className="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-[#F7F9FC]/60 p-4 transition-all hover:border-[#0496FD]/40 hover:bg-white"
                   >
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#7CC242]/15 text-[#4E8F1C]">
                       <Building2 className="h-5 w-5" />
                     </span>
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#0A1630]">
-                        {hospital.name}
-                      </p>
-                      <p className="mt-1 flex items-start gap-1 text-xs text-slate-600">
-                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400" />
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        href={`/hospital/${encodeURIComponent(hospital.userId || String(hospital.id))}`}
+                        className="group flex items-center justify-between gap-2"
+                      >
+                        <p className="truncate text-sm font-semibold text-[#0A1630] group-hover:text-[#0496FD]">
+                          {hospital.name}
+                        </p>
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-[#0496FD]" />
+                      </Link>
+                      <a
+                        href={buildGoogleMapsUrl(hospital.name, hospital.address)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1 flex items-start gap-1 text-xs text-slate-600 hover:text-[#0496FD] hover:underline"
+                        title="Open address in Google Maps"
+                      >
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0496FD]" />
                         <span>{hospital.address}</span>
-                      </p>
+                      </a>
                       {hospital.helplineNumber && (
-                        <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
+                        <a
+                          href={buildTelUrl(hospital.helplineNumber)}
+                          className="mt-1 inline-flex items-center gap-1 text-xs text-slate-500 hover:text-[#0496FD] hover:underline"
+                          title="Call hospital helpline"
+                        >
                           <Phone className="h-3 w-3 text-slate-400" />
                           Helpline: {hospital.helplineNumber}
-                        </p>
+                        </a>
                       )}
                     </div>
                   </div>
@@ -798,10 +826,13 @@ export default function PublicDoctorProfilePage() {
                       </span>
                     )}
                     {activeVideo.hospital && (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-700">
+                      <Link
+                        href={`/hospital/${encodeURIComponent(activeVideo.hospital.userId || String(activeVideo.hospital.id))}`}
+                        className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-700 hover:border-[#0496FD]/50 hover:text-[#0496FD]"
+                      >
                         <Building2 className="h-3 w-3 text-[#0496FD]" />
                         {activeVideo.hospital.name}
-                      </span>
+                      </Link>
                     )}
                   </div>
                   <DialogTitle className="font-display mt-2 text-lg font-semibold text-[#0A1630]">

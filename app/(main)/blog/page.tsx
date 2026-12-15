@@ -302,6 +302,28 @@ function BlogListingContent() {
                 </div>
               ))}
             </div>
+          ) : query.isError ? (
+            <div className="mx-auto max-w-xl rounded-3xl border border-red-200/80 bg-white p-12 text-center shadow-xs">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-red-50 text-red-600">
+                <BookOpen className="h-6 w-6" />
+              </div>
+              <h2 className="font-display mt-5 text-2xl font-semibold text-[#0A1630]">
+                Could not load articles
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                {query.error instanceof Error
+                  ? query.error.message
+                  : "Something went wrong while fetching blog posts."}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => query.refetch()}
+                className="mt-5 rounded-full"
+              >
+                Try again
+              </Button>
+            </div>
           ) : blogs.length === 0 ? (
             <div className="mx-auto max-w-xl rounded-3xl border border-slate-200/80 bg-white p-12 text-center shadow-xs">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0496FD]/10 text-[#0496FD]">

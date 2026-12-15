@@ -19,7 +19,7 @@ const LLM_USER_AGENTS = [
   "cohere-ai",
 ]
 
-const PUBLIC_ALLOW = ["/", "/solutions", "/about", "/blog", "/contact", "/privacy", "/llms.txt", "/llms-full.txt", "/sitemap.xml"]
+const PUBLIC_ALLOW = ["/", "/solutions", "/about", "/blog", "/doctor", "/contact", "/privacy", "/llms.txt", "/llms-full.txt", "/sitemap.xml"]
 const PRIVATE_DISALLOW = ["/dashboard", "/dashboard/", "/login", "/api/"]
 
 export default function robots(): MetadataRoute.Robots {

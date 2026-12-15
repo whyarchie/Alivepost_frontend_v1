@@ -617,6 +617,57 @@ export async function getDoctorById(id: number): Promise<{
   return apiFetch(`/doctor/?id=${id}`);
 }
 
+export interface PublicDoctorHospitalSummary {
+  id: number;
+  name: string;
+  address: string;
+  helplineNumber: string;
+}
+
+export interface PublicDoctorConditionSummary {
+  id: number;
+  name: string;
+  type: "CHRONIC" | "ACUTE";
+  description: string | null;
+  curedCount: number;
+  totalCount?: number;
+}
+
+export interface PublicDoctorBlogSummary {
+  id: number;
+  slug: string;
+  title: string;
+  summary: string;
+  images: string[];
+  publishedAt: string | null;
+  createdAt: string;
+  disease: {
+    id: number;
+    name: string;
+    type: "CHRONIC" | "ACUTE";
+  } | null;
+}
+
+export interface PublicDoctorProfile extends Doctor {
+  hospitals: PublicDoctorHospitalSummary[];
+  stats: {
+    totalCasesTreated: number;
+    totalCuredCases: number;
+    uniqueConditionsCured: number;
+    uniqueConditionsTreated: number;
+  };
+  curedConditions: PublicDoctorConditionSummary[];
+  treatedConditions: Array<PublicDoctorConditionSummary & { totalCount: number }>;
+  blogPosts: PublicDoctorBlogSummary[];
+}
+
+export async function getPublicDoctorProfile(username: string): Promise<{
+  success: boolean;
+  data: PublicDoctorProfile;
+}> {
+  return apiFetch(`/doctor/${encodeURIComponent(username)}`);
+}
+
 // ─── Dashboard ──────────────────────────────────────────────────
 export interface DashboardSummaryResponse {
   success: boolean;

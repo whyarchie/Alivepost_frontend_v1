@@ -166,7 +166,10 @@ export default function BlogArticlePage() {
               )}
 
               {post.doctor && (
-                <div className="flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
+                <Link
+                  href={`/doctor/${encodeURIComponent(post.doctor.username)}`}
+                  className="group flex items-start gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-colors hover:border-[#0496FD]/50"
+                >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF4FF] text-[#0496FD]">
                     <Stethoscope className="h-5 w-5" />
                   </span>
@@ -174,7 +177,7 @@ export default function BlogArticlePage() {
                     <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-400">
                       Medical Author
                     </p>
-                    <p className="truncate text-sm font-semibold text-[#0A1630]">
+                    <p className="truncate text-sm font-semibold text-[#0A1630] group-hover:text-[#0B2E6B]">
                       {post.doctor.name}
                     </p>
                     <p className="text-xs text-slate-600">
@@ -184,10 +187,13 @@ export default function BlogArticlePage() {
                         : ""}
                     </p>
                     <p className="mt-0.5 text-[11px] text-slate-500">
-                      {post.doctor.yoe} yrs experience
+                      {post.doctor.yoe} yrs experience ·{" "}
+                      <span className="font-medium text-[#0496FD] group-hover:underline">
+                        View profile
+                      </span>
                     </p>
                   </div>
-                </div>
+                </Link>
               )}
 
               {post.hospital && (

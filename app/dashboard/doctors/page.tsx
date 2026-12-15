@@ -1,9 +1,11 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Link from "next/link"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   BriefcaseMedical,
+  ExternalLink,
   Eye,
   Link2,
   Plus,
@@ -276,6 +278,20 @@ export default function DoctorsPage() {
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="inline-flex items-center justify-end gap-1">
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="ghost"
+                      className="h-8 rounded-lg px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                    >
+                      <Link
+                        href={`/doctor/${encodeURIComponent(doc.username)}`}
+                        target="_blank"
+                      >
+                        <ExternalLink className="mr-1 h-3.5 w-3.5" />
+                        Public
+                      </Link>
+                    </Button>
                     <Button
                       type="button"
                       size="sm"

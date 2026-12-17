@@ -1695,3 +1695,224 @@ export async function getBlogPost(idOrSlug: string | number) {
   );
 }
 
+// ─── Discover (RAG Search) ──────────────────────────────────────
+export type DiscoverSearchType = "ALL" | "HOSPITALS" | "DOCTORS";
+
+export interface DiscoverTreatedCondition {
+  name: string;
+  type: DiseaseType;
+  curedCount: number;
+  totalCount: number;
+}
+
+export interface DiscoverMatchedBlog {
+  id: number;
+  slug: string;
+  title: string;
+  summary: string;
+  similarity: number;
+  disease: {
+    id: number;
+    name: string;
+    type: DiseaseType;
+  } | null;
+  doctor: {
+    id: number;
+    name: string;
+    username: string;
+  } | null;
+  hospital: {
+    id: number;
+    name: string;
+    userId: string;
+  } | null;
+}
+
+export interface DiscoverHospitalItem {
+  id: number;
+  name: string;
+  userId: string;
+  address: string;
+  helplineNumber: string;
+  logoUrl: string | null;
+  facilities: string[];
+  similarity: number;
+  curedConditions: DiscoverTreatedCondition[];
+  matchedBlogs: DiscoverMatchedBlog[];
+  reason: string;
+  matchedConditions: string[];
+}
+
+export interface DiscoverDoctorItem {
+  id: number;
+  name: string;
+  username: string;
+  yoe: number;
+  profileImage: string | null;
+  consultationFee: number | null;
+  languages: string[];
+  specialization: {
+    id: number;
+    name: string;
+  };
+  hospitals: Array<{
+    id: number;
+    name: string;
+    userId: string;
+    address: string;
+    helplineNumber: string;
+    logoUrl: string | null;
+    facilities: string[];
+  }>;
+  similarity: number;
+  curedConditions: DiscoverTreatedCondition[];
+  matchedBlogs: DiscoverMatchedBlog[];
+  reason: string;
+  matchedConditions: string[];
+}
+
+export interface DiscoverSearchData {
+  query: string;
+  type: DiscoverSearchType;
+  city: string | null;
+  isOffTopic: boolean;
+  isUrgent: boolean;
+  emergencyGuidance: string | null;
+  usedAi: boolean;
+  summary: string;
+  recommendedHospitals: DiscoverHospitalItem[];
+  recommendedDoctors: DiscoverDoctorItem[];
+  matchedStories: DiscoverMatchedBlog[];
+  suggestedFollowUps: string[];
+  disclaimer: string;
+}
+
+export async function searchDiscover(payload: {
+  query: string;
+  type?: DiscoverSearchType;
+  city?: string;
+}) {
+  return apiFetch<{ success: boolean; data: DiscoverSearchData }>(
+    "/discover/search",
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+// ─── Discover (streaming) ──────────────────────────────────────
+
+export type DiscoverStreamHandlers = {
+  onSummaryDelta?: (delta: string) => void;
+  onCards?: (data: DiscoverSearchData) => void;
+  onDone?: () => void;
+};
+
+/**
+ * Streams POST /discover/search/stream (SSE over fetch — EventSource only
+ * supports GET). The backend emits `summary` deltas first, then one `cards`
+ * payload with the grounded results, then `done`.
+ *
+ * The endpoint streams prose progressively but never sends HTTP error codes
+ * mid-stream — failures arrive as a terminal `error` event.
+ */
+export async function searchDiscoverStream(
+  payload: { query: string; type?: DiscoverSearchType; city?: string },
+  handlers: DiscoverStreamHandlers,
+  signal?: AbortSignal,
+): Promise<DiscoverSearchData | null> {
+  const res = await fetch(`${API_BASE}/discover/search/stream`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal,
+  });
+
+  if (!res.ok) {
+    const json = await res.json().catch(() => null);
+    const firstZodError = Array.isArray(json?.errors)
+      ? json.errors[0]?.message
+      : undefined;
+    throw new Error(
+      json?.message || firstZodError || json?.error || `Request failed (${res.status})`,
+    );
+  }
+
+  if (!res.body) {
+    throw new Error("Streaming is not supported by this browser");
+  }
+
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  let cards: DiscoverSearchData | null = null;
+  let streamError: string | null = null;
+
+  const handleEvent = (rawEvent: string) => {
+    let event = "message";
+    const dataLines: string[] = [];
+    for (const line of rawEvent.split("\n")) {
+      if (line.startsWith("event:")) {
+        event = line.slice(6).trim();
+      } else if (line.startsWith("data:")) {
+        dataLines.push(line.slice(5).trim());
+      }
+    }
+    if (!dataLines.length) return;
+
+    let payloadData: any;
+    try {
+      payloadData = JSON.parse(dataLines.join("\n"));
+    } catch {
+      return;
+    }
+
+    if (event === "summary" && typeof payloadData?.delta === "string") {
+      handlers.onSummaryDelta?.(payloadData.delta);
+    } else if (event === "cards") {
+      cards = payloadData as DiscoverSearchData;
+      handlers.onCards?.(cards);
+    } else if (event === "done") {
+      handlers.onDone?.();
+    } else if (event === "error") {
+      streamError =
+        typeof payloadData?.message === "string"
+          ? payloadData.message
+          : "Search failed unexpectedly";
+    }
+  };
+
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += value;
+      let boundary = buffer.indexOf("\n\n");
+      while (boundary !== -1) {
+        const rawEvent = buffer.slice(0, boundary);
+        buffer = buffer.slice(boundary + 2);
+        handleEvent(rawEvent);
+        boundary = buffer.indexOf("\n\n");
+      }
+    }
+    if (buffer.trim()) {
+      handleEvent(buffer);
+    }
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      return null;
+    }
+    throw error;
+  } finally {
+    reader.cancel().catch(() => {});
+  }
+
+  if (streamError) {
+    throw new Error(streamError);
+  }
+
+  return cards;
+}
+
+
